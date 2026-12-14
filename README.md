@@ -16,3 +16,14 @@ Regra do dono: vozes brasileiras (A: Caio/Luana) por padrão. Sotaque de Portuga
 - 2026-12-10 | mae_acha (Mãe brasileira acha tudo em 3 segundos) | A (narração Luana, mãe = Luana com tom -2 semitons, filho = Caio com tom +2 semitons)
 - 2026-12-11 | geladeira (Você é a geladeira às 3 da manhã) | A (narração Caio, geladeira = Luana com tom -3 semitons, pessoa = Caio com tom +3 semitons)
 - 2026-12-12 | despertador (Você é o despertador às seis da manhã) | A (narração Caio, alarme = Caio com tom +4 semitons, dona = Luana com tom -3 semitons)
+
+## Cidades (página do Facebook "Raio X das Cidades")
+A página @papodemundo_ está pausada desde 13/12/2026. Os vídeos de cidades ficam em cidades/videos e o código em cidades/code (gen.py desenha com PIL na identidade da página, audio.py mistura voz + música + efeitos, tl.py monta o tempo a partir de words.json, gap.py corta pausas pela transcrição).
+Dados: IBGE. Para baixar a tabela inteira use apify web-fetch com Accept: application/json e /f/c/h/n, por região (n6/in n2 1..5), e confira que a soma dá 203.080.756 e 5.570 municípios. Nomes: servicodados.ibge.gov.br/api/v1/localidades/municipios/ID1|ID2?view=nivelado.
+
+### Vídeos
+| data | tema | gancho | views | coment. | compart. |
+|---|---|---|---|---|---|
+| 2026-12-14 21:00 | 5 menores cidades do Brasil (Censo 2022, tabela 4709) | "A menor cidade do Brasil tem só 833 moradores" + contagem 5→1 | | | |
+
+Fonte do vídeo 1: https://apisidra.ibge.gov.br/values/t/4709/n6/all/v/93/p/all
