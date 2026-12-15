@@ -25,5 +25,8 @@ Dados: IBGE. Para baixar a tabela inteira use apify web-fetch com Accept: applic
 | data | tema | gancho | views | coment. | compart. |
 |---|---|---|---|---|---|
 | 2026-12-14 21:00 | 5 menores cidades do Brasil (Censo 2022, tabela 4709) | "A menor cidade do Brasil tem só 833 moradores" + contagem 5→1 | | | |
+| 2026-12-15 19:00 | 5 maiores cidades que não são capitais (Censo 2022, tabela 4709) | "Você sabia qual é a maior cidade do Brasil que não é capital?" + contagem 5→1, voz Talis | | | |
 
+VOZ ESCOLHIDA: Talis (ElevenLabs, voice_id E9a8LlXPNWtyvvSoZzrb, eleven_v4) — regra fixa do dono desde 15/12/2026.
+Fonte do vídeo 2: https://apisidra.ibge.gov.br/values/t/4709/n6/all/v/93/p/all (capitais conferidas em servicodados.ibge.gov.br/api/v1/localidades/municipios)
 Fonte do vídeo 1: https://apisidra.ibge.gov.br/values/t/4709/n6/all/v/93/p/all
