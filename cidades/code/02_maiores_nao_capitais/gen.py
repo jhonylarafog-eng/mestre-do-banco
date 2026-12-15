@@ -165,13 +165,22 @@ def frame(t):
             txt(d, (W / 2, 1090), fmt(c) + " moradores", F(AN, 84), YEL, stroke=8)
         board(d, pos)
     elif n == 6:
+        ws6 = LINES[6]["words"]; te = S(6) + ws6[-1][1]; tnao = WT(6, word_idx(6, "não"))
+        T7 = S(7); prog = clamp((t - S(6)) / (T7 - S(6)))
         txt(d, (W / 2, 500), "E A MAIOR CIDADE", F(AN, 120), WHITE)
-        txt(d, (W / 2, 630), "QUE NÃO É CAPITAL É...", fit(d, "QUE NÃO É CAPITAL É...", AN, 110, 1000), YEL)
-        a = clamp(lt / 3.6) * 18
+        if t >= tnao - 0.05:
+            txt(d, (W / 2, 630), "QUE NÃO É CAPITAL", fit(d, "QUE NÃO É CAPITAL", AN, 110, 1000), YEL)
+        if t >= te - 0.05:
+            kk = eob((t - te + 0.05) / 0.3)
+            txt(d, (W / 2, 1220), "É...", F(AN, max(10, int(130 * kk))), WHITE, stroke=10)
+        a = (prog ** 2) * 30
         sx, sy = random.uniform(-a, a), random.uniform(-a, a)
-        d.rounded_rectangle([190 + sx, 760 + sy, 890 + sx, 1110 + sy], radius=40, fill=BLUE, outline=YEL, width=10)
-        txt(d, (W / 2 + sx, 935 + sy), "?", F(AN, 280), WHITE, stroke=0)
-        board(d, 1)
+        sc = 1 + 0.18 * prog ** 2
+        bw, bh = 350 * sc, 175 * sc; cy = 935
+        d.rounded_rectangle([W / 2 - bw + sx, cy - bh + sy, W / 2 + bw + sx, cy + bh + sy], radius=40, fill=BLUE, outline=YEL, width=10)
+        q = 1 + (0.05 + 0.15 * prog) * math.sin(t * (10 + 30 * prog))
+        txt(d, (W / 2 + sx, cy + sy), "?", F(AN, int(280 * sc * q)), WHITE, stroke=0)
+        if t < te - 0.06: board(d, 1)
     elif n == 7:
         if lt < 0.25:
             im.paste((255, 255, 255), [0, 0, W, H]); d = ImageDraw.Draw(im); header(d)

@@ -169,7 +169,8 @@ M=music()*0.16   # musica leve e baixa
 envv=np.convolve(np.abs(V),np.ones(4410)/4410,mode="same")
 duck=1-0.6*np.clip(envv/0.05,0,1)
 mm=M*duck
-a,b=int((S(7)-1.2)*SR),int((S(7)+0.05)*SR); mm[a:b]*=0.15
+te0=S(6)+L[6]["words"][-1][1]
+a,b=int(te0*SR),int((S(7)+0.05)*SR); mm[a:b]*=np.linspace(0.5,0.05,b-a)
 mix+=mm.astype(np.float32)
 for n in range(1,10): add(whoosh(0.3,0.5),S(n)-0.15)
 add(pop(),WT(0,"não"),0.5)
@@ -179,7 +180,8 @@ for n,key,nk in ((2,"Duque","com"),(3,"São","quase"),(4,"São","quase"),(5,"Cam
     t0=WT(n,nk)
     for k in range(9): add(tick(),t0+k*0.075,0.5)
     add(ding(),t0+0.72,0.35)
-add(roll(S(7)-S(6)-0.05),S(6)+0.3,0.6)
+te=S(6)+L[6]["words"][-1][1]
+add(roll(S(7)-S(6)-0.3),S(6)+0.3,0.45); add(roll(S(7)-te),te,0.8)
 add(thud(0.6),S(7),0.8); add(tada(),S(7)+0.02,0.6)
 add(chime(1318),WT(8,"quinze"),0.5)
 add(chime(),WT(9,"Comenta"),0.5)
