@@ -27,8 +27,11 @@ Dados: IBGE. Para baixar a tabela inteira use apify web-fetch com Accept: applic
 | 2026-12-14 21:00 | 5 menores cidades do Brasil (Censo 2022, tabela 4709) | "A menor cidade do Brasil tem só 833 moradores" + contagem 5→1 | | | |
 | 2026-12-15 19:00 (refeito: revelação com suspense, "é..." alongado + pausa com rufar, tela sincronizada) | 5 maiores cidades que não são capitais (Censo 2022, tabela 4709) | "Você sabia qual é a maior cidade do Brasil que não é capital?" + contagem 5→1, voz Talis | | | |
 | 2026-12-16 18:00 | [formato b: curiosidade] Cândido Godói (RS), a Terra dos Gêmeos (1 em cada 10 nascimentos na Linha São Pedro) | "Você sabia que existe uma cidade no Brasil onde nascem gêmeos o tempo todo?" + revelação do nome com "é...", voz Talis | | | |
+| 2026-12-17 18:00 | [formato a: ranking] Estados com mais municípios: MG 853, SP 645, RS 497, BA 417, PR 399 (Norte inteiro: 450; RR 15, DF 1) | "Você sabia qual é o estado com mais cidades do Brasil?" + contagem 5→1, mapa do Brasil por UF, revelação com "é...", voz Talis | | | |
 
 VOZ ESCOLHIDA: Talis (ElevenLabs, voice_id E9a8LlXPNWtyvvSoZzrb, eleven_v4) — regra fixa do dono desde 15/12/2026.
+Fonte do vídeo 4: https://apisidra.ibge.gov.br/values/t/4709/n6/all/v/93/p/all (contagem de municípios por UF em código, total 5.570) e mapa servicodados.ibge.gov.br/api/v3/malhas/paises/BR?intrarregiao=UF
+
 Fonte do vídeo 3: UFRGS (Matte et al., Clin Biomed Res 2019, seer.ufrgs.br/hcpa/article/view/90838; dissertação lume.ufrgs.br/handle/10183/33247), Correio Braziliense (cbradar, cidade com o maior número de gêmeos), IBGE (Censo 2022 tabela 4709: 6.294 hab.; mesorregião Noroeste Rio-grandense; malha RS v3).
 FORMATOS: a = ranking (IBGE), b = curiosidade de uma cidade; nunca o mesmo formato dois dias seguidos.
 Fonte do vídeo 2: https://apisidra.ibge.gov.br/values/t/4709/n6/all/v/93/p/all (capitais conferidas em servicodados.ibge.gov.br/api/v1/localidades/municipios)
