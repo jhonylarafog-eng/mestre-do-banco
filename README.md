@@ -28,8 +28,12 @@ Dados: IBGE. Para baixar a tabela inteira use apify web-fetch com Accept: applic
 | 2026-12-15 19:00 (refeito: revelação com suspense, "é..." alongado + pausa com rufar, tela sincronizada) | 5 maiores cidades que não são capitais (Censo 2022, tabela 4709) | "Você sabia qual é a maior cidade do Brasil que não é capital?" + contagem 5→1, voz Talis | | | |
 | 2026-12-16 18:00 | [formato b: curiosidade] Cândido Godói (RS), a Terra dos Gêmeos (1 em cada 10 nascimentos na Linha São Pedro) | "Você sabia que existe uma cidade no Brasil onde nascem gêmeos o tempo todo?" + revelação do nome com "é...", voz Talis | | | |
 | 2026-12-17 18:00 | [formato a: ranking] Estados com mais municípios: MG 853, SP 645, RS 497, BA 417, PR 399 (Norte inteiro: 450; RR 15, DF 1) | "Você sabia qual é o estado com mais cidades do Brasil?" + contagem 5→1, mapa do Brasil por UF, revelação com "é...", voz Talis | | | |
+| 2026-12-18 18:00 | [formato b: curiosidade] São Félix do Xingu (PA), a cidade com o maior rebanho bovino do Brasil (2.730.818 bois em 2025, 65.418 moradores: mais de 40 bois por pessoa) | "Você sabe qual cidade do Brasil tem mais boi do que qualquer outra?" + revelação com "é...", voz Talis | | | |
 
 VOZ ESCOLHIDA: Talis (ElevenLabs, voice_id E9a8LlXPNWtyvvSoZzrb, eleven_v4) — regra fixa do dono desde 15/12/2026.
+Fonte do vídeo 5: IBGE PPM 2025, SIDRA tabela 3939 (bovinos por município, ranking conferido em N, NE, S e CO: 1º São Félix do Xingu 2.730.818, 2º Corumbá 2.154.749, 3º Porto Velho 1.678.295), Censo 2022 tabela 4709 (65.418 hab.), área malhas v3 (84.213 km²); Agência IBGE Notícias (liderança desde 2014) e Gazeta do Povo (maior que a Holanda).
+REGRA DO GANCHO (17/12): "Você sabe...", nunca "Você sabia".
+
 Fonte do vídeo 4: https://apisidra.ibge.gov.br/values/t/4709/n6/all/v/93/p/all (contagem de municípios por UF em código, total 5.570) e mapa servicodados.ibge.gov.br/api/v3/malhas/paises/BR?intrarregiao=UF
 
 Fonte do vídeo 3: UFRGS (Matte et al., Clin Biomed Res 2019, seer.ufrgs.br/hcpa/article/view/90838; dissertação lume.ufrgs.br/handle/10183/33247), Correio Braziliense (cbradar, cidade com o maior número de gêmeos), IBGE (Censo 2022 tabela 4709: 6.294 hab.; mesorregião Noroeste Rio-grandense; malha RS v3).
