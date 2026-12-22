@@ -28,7 +28,17 @@ def header(ctx):
 
 def caption(ctx, t, n, size=80):
     ws = LINES[n]["words"]; st = S(n)
-    chunks = [list(range(i, min(i + 3, len(ws)))) for i in range(0, len(ws), 3)]
+    # blocos que NUNCA atravessam o fim de uma frase (pedido do dono, 22/12):
+    # "MUITA GENTE CHUTA SALVADOR." / "MAS O ÚLTIMO" ... nunca "SALVADOR. MAS".
+    # Cada frase vira blocos de 3 palavras; se sobrar 1 palavra sozinha, ela junta no bloco anterior (fica com 4).
+    chunks, sent = [], []
+    for i, w in enumerate(ws):
+        sent.append(i)
+        if w[0].rstrip().endswith((".", "?", "!", "…")) or i == len(ws) - 1:
+            part = [sent[k:k + 3] for k in range(0, len(sent), 3)]
+            if len(part) > 1 and len(part[-1]) == 1:
+                last = part.pop(); part[-1] += last
+            chunks += part; sent = []
     cur = None
     for ch in chunks:
         if st + ws[ch[0]][1] - 0.05 <= t: cur = ch
