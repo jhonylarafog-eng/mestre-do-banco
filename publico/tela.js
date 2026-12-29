@@ -35,10 +35,12 @@ for (const id of ['hemi', 'hemiV']) $(id).innerHTML = CADEIRAS.l.map(c => `<circ
 function pintar(id, b) { const cs = $(id).querySelectorAll('circle'); for (const k of ORDEM) CADEIRAS.bl[k].forEach((n, i, a) => { const v = i < b[k].sim ? 's' : i >= a.length - b[k].nao ? 'n' : ''; if (cs[n].getAttribute('class') !== v) cs[n].setAttribute('class', v); }); }
 
 /* ---------- navegação ---------- */
-function ir(t) { tela = t; for (const s of ['inicio', 'criar', 'jogo', 'votacao', 'fim']) $(s).hidden = s !== t; scrollTo(0, 0); if (t === 'inicio') { const s = guarda.ler('E', null); $('bCont').hidden = !(s && s.v === 3 && !s.fim); } }
+function ir(t) { tela = t; for (const s of ['inicio', 'criar', 'jogo', 'votacao', 'fim']) $(s).hidden = s !== t; scrollTo(0, 0); if (t === 'inicio') { const s = atualizar(guarda.ler('E', null)); $('bCont').hidden = !(s && s.v === 4 && !s.fim); } }
+// Mandato começado na versão anterior continua valendo, só ganha os textos novos
+function atualizar(e) { if (e && e.v === 3) { if (e.livre) { const n = analisar(e.livre.desc); for (const k of ['perg', 'boas', 'ruins', 'frase']) e.livre[k] = n[k]; for (const k in e.livre.args) e.livre.args[k][0] = n.args[k][0]; } e.v = 4; } return e; }
 const salvar = () => guarda.por('E', E);
 const dlg = $('folha');
-function folha(h) { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+function folha(h) { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); dlg.focus({ preventScroll: true }); dlg.scrollTop = 0; }
 function fecharFolha() { if (dlg.open) dlg.close(); }
 dlg.addEventListener('close', () => { if (dlg.open) return; conversa = null; if (tela === 'jogo' && E) { if (E.fim) return acabou(); desenhar(); setTimeout(pedirApoio, 350); } });
 dlg.addEventListener('cancel', e => { if (dlg.querySelector('[data-trava]')) e.preventDefault(); });
@@ -69,8 +71,12 @@ async function analisarTexto(txt) {
   $('erroProj').hidden = true; if (txt.trim().length < 6) return erro('Escreva pelo menos uma frase curta.');
   const r = recusa(txt); if (r) return erro(r);
   const b = $('bAnalisar'); b.disabled = true; b.textContent = 'A equipe está lendo…'; let p = null;
-  try { const ia = window.claude && claude.use ? await Promise.race([claude.use('sample'), semResposta(2500)]) : null;
-    if (ia) { const j = await Promise.race([ia.json(pedidoIA(txt), { modelTier: 'default' }), semResposta(40000)]); const x = lerIA(txt, j); if (x.recusa) { b.disabled = false; b.textContent = 'Mandar pra análise'; return erro(x.recusa); } p = x; } } catch {}
+  const parar = m => { b.disabled = false; b.textContent = 'Mandar pra análise'; erro(m); };
+  try {
+    if (NET.ligado) { const j = await Promise.race([NET.pedir('POST', 'analisar', { texto: txt }), semResposta(30000)]); if (j.recusa) return parar(j.recusa); if (j.lei) p = j.lei; }
+    else { const ia = window.claude && claude.use ? await Promise.race([claude.use('sample'), semResposta(2500)]) : null;
+      if (ia) { const x = lerIA(txt, await Promise.race([ia.json(pedidoIA(txt), { modelTier: 'default' }), semResposta(60000)])); if (x.recusa) return parar(x.recusa); p = x; } }
+  } catch {}
   b.disabled = false; b.textContent = 'Mandar pra análise'; parecer(p || analisar(txt));
 }
 $('fProj').addEventListener('submit', e => { e.preventDefault(); document.activeElement.blur(); analisarTexto($('txtProj').value); });
@@ -132,7 +138,7 @@ function falaAbre(k) { const s = GENTE[k].votos ? simpatia(E, k) : 60 - riscoSTF
 function rodada() {
   const { k, d, r } = conversa;
   if (d && r < d.b.length) { const [f, o] = d.b[r]; conversa.ops = embaralha(o); return folha(cenaPol(k) + `<div class="fx" data-trava>${r === 0 ? local(d.onde) : ''}<p class="balao">${f || falaAbre(k)}</p>${conversa.ops.map((x, i) => `<button class="op" data-a="resp" data-v="${i}"><b>${x[0]}</b>${x[1]}</button>`).join('')}</div>`); }
-  folha(cenaPol(k) + `<div class="fx" data-trava><p class="balao">${d ? 'Agora vamos ao que interessa. ' : ''}Me dá um bom motivo pra apoiar o seu projeto.</p>${listaArgs('argPol', k)}</div>`);
+  folha(cenaPol(k) + `<div class="fx" data-trava><p class="balao">${d ? 'Agora, sobre o seu projeto. ' : ''}${esc(proj(E).perg[k])}</p>${listaArgs('argPol', k)}</div>`);
 }
 const convencido = k => Math.round(lim(simpatia(E, k) / 60 * 100));
 // O que mudou depois da conversa e o que dá pra fazer agora
@@ -153,7 +159,7 @@ function rodadaLabia() {
 
 /* ---------- cliques ---------- */
 const A = {
-  novo() { limparCriar(); ir('criar'); }, inicio() { ir('inicio'); }, continuar() { E = guarda.ler('E', null); if (E && E.v === 3) { ir('jogo'); desenhar(); } },
+  novo() { limparCriar(); ir('criar'); }, inicio() { ir('inicio'); }, continuar() { E = atualizar(guarda.ler('E', null)); if (E && E.v === 4) { ir('jogo'); desenhar(); } },
   pronto(v) { parecer(PROJETOS.find(p => p.id === v)); }, outro() { limparCriar(); scrollTo(0, 0); }, voltar() { if (projAtual) A.outro(); else ir('inicio'); },
   comecar() { const n = $('nomeP').value.trim() || 'Fulano'; guarda.por('nome', n); viaEsc = document.querySelector('[name=via]:checked').value; E = novaPartida(projAtual.livre ? projAtual : projAtual.id, viaEsc, n); aba = 'pol'; salvar(); abrirPartida(E); ir('jogo'); desenhar(); if (!guarda.ler('viu', 0)) { guarda.por('viu', 1); A.como(); } },
   como() { folha(`<div class="fx"><h2>Como jogar</h2><p><b>Você tem 3 ações por semana.</b> Use pra jantar, investigar, negociar, convencer o povo ou aprontar.</p><p><b>Políticos.</b> Seis deles puxam 433 votos. Descubra a história de cada um, o que querem e com quem se dão.</p><p><b>Ameaça.</b> Funciona com alguns e explode com outros. A reação demora, e quem ameaça todo mundo fica conhecido. Depois de ameaçar, use os jantares pra apertar ou pra acalmar.</p><p><b>Povo.</b> Cada pessoa se convence por um motivo diferente. Repetir o mesmo argumento cansa.</p><p><b>Supremo e polícia.</b> Helena pode derrubar a lei depois de aprovada. Aurélio decide o quanto investigam você.</p><p><b>Você cai se</b> a aprovação chegar a 14% ou a suspeita chegar a 100%.</p><div class="bts"><button class="p" data-a="ok">Entendi</button></div></div>`); },
@@ -164,7 +170,7 @@ const A = {
   jantar(k) { if (!gastar()) return; const x = E.gente[k]; conversa = { k, d: GENTE[k].cenas[x.jant] || null, r: 0, antes: convencido(k) }; x.jant++; salvar(); rodada(); },
   resp(i) { const o = conversa.ops[+i], k = conversa.k, m = aplicar(E, { p: { [k]: o[3] }, susp: o[4] }); conversa.r++; if (conversa.r === 3 && x0(k).inv < 1) x0(k).inv = 1; salvar(); folha(cenaPol(k) + `<div class="fx" ${E.fim ? '' : 'data-trava'}><p class="balao meu">${o[1]}</p><p class="balao">${o[2]}</p>${mud(m)}<div class="bts"><button class="p" data-a="${E.fim ? 'ok' : 'segue'}">Continuar</button></div></div>`); },
   segue() { rodada(); },
-  argPol(a) { const k = conversa.k, r = convencerPolitico(E, k, a); salvar(); const f = r.repetiu ? 'O senhor já usou esse argumento comigo.' + (r.bom ? ' Mas eu continuo achando que faz sentido.' : '') : RESP_POL[a][r.bom ? 0 : 1]; folha(cenaPol(k) + `<div class="fx"><p class="balao meu">${esc(proj(E).args[a][0])}</p><p class="balao">${f}</p>${mud(r.m)}${saldo(k)}<div class="bts"><button class="p" data-a="ok">Encerrar conversa</button></div></div>`); },
+  argPol(a) { const k = conversa.k, r = convencerPolitico(E, k, a); salvar(); const f = r.repetiu ? 'O senhor já usou esse argumento comigo.' + (r.bom ? ' Mas eu continuo achando que faz sentido.' : '') : respostaArg(proj(E), a, r.bom); folha(cenaPol(k) + `<div class="fx"><p class="balao meu">${esc(proj(E).args[a][0])}</p><p class="balao">${f}</p>${mud(r.m)}${saldo(k)}<div class="bts"><button class="p" data-a="ok">Encerrar conversa</button></div></div>`); },
   investiga(k) { if (!gastar()) return; const r = investigar(E, k); salvar(); resumo('Relatório reservado', r.t, r.m); },
   acordo(k) { if (!gastar()) return; const r = fazerAcordo(E, k); salvar(); resumo('Negócio fechado', r.t, r.m); },
   suborno(k) { if (!gastar()) return; const r = subornar(E, k); salvar(); resumo('O envelope', r.t, r.m); },
@@ -177,9 +183,9 @@ const A = {
   respLabia(o) { const { k, r, j } = conversa, ok = falaLabia(E, k, o); if (o === 'firme') conversa.firmes++; else conversa.conf += ok ? 1 : -1; conversa.r++; const fim = conversa.r >= LABIAS[j].length, l = LABIAS[j][r][o]; let f = null; if (fim) f = fimLabia(E, k, conversa.conf, conversa.firmes); salvar();
     folha(cena(GENTE[k].cara, ok ? 0 : -1, GENTE[k].nome, `${j + 1}º jantar depois da ameaça`) + `<div class="fx" ${fim ? '' : 'data-trava'}><p class="balao meu">${l[0]}</p><p class="balao">${ok ? l[1] : l[2]}</p>${fim ? `<p style="font-size:19px">${f.t}</p>${mud(f.m)}` : medidorMedo(k)}<div class="bts"><button class="p" data-a="${fim ? 'ok' : 'segueLabia'}">Continuar</button></div></div>`); },
   segueLabia() { rodadaLabia(); },
-  povo(g) { const x = POVO[g]; conversa = { g }; folha(cena(x.cara, humorPovo(g), `${x.nome}, ${x.idade}`, `${maiuscula(x.quem)} · ${Math.round(E.grupos[g])}% de apoio`) + `<div class="fx"><p>${x.dica}</p><p class="balao">Então me explica, presidente. Por que isso é bom pra mim?</p>${E.ac ? listaArgs('argPovo', g) : '<p class="sub">Suas ações desta semana acabaram.</p>'}<button data-a="ok">Agora não</button></div>`); },
+  povo(g) { const x = POVO[g]; conversa = { g }; folha(cena(x.cara, humorPovo(g), `${x.nome}, ${x.idade}`, `${maiuscula(x.quem)} · ${Math.round(E.grupos[g])}% de apoio`) + `<div class="fx"><p>${x.dica}</p><p class="balao">${esc(proj(E).perg[g])}</p>${E.ac ? listaArgs('argPovo', g) : '<p class="sub">Suas ações desta semana acabaram.</p>'}<button data-a="ok">Agora não</button></div>`); },
   argPovo(a) { if (!gastar()) return; const g = conversa.g, x = POVO[g], r = convencerGrupo(E, g, a); salvar(); folha(cena(x.cara, r.q === 0 ? 1 : r.q === 2 ? -1 : 0, `${x.nome}, ${x.idade}`, x.quem) + `<div class="fx"><p class="balao meu">${esc(proj(E).args[a][0])}</p><p class="balao">${r.fala}</p>${mud(r.m)}<div class="bts"><button class="p" data-a="ok">Continuar</button></div></div>`); },
-  tv() { folha(`<div class="fx"><h2>Rede nacional</h2><p>O país inteiro vai ouvir o mesmo argumento. Qual?</p>${listaArgs('argTv', 'tv')}<button data-a="ok">Agora não</button></div>`); },
+  tv() { folha(`<div class="fx"><h2>Rede nacional</h2><p>O país inteiro vai ouvir a mesma resposta. Uma jornalista pergunta:</p><p class="balao">${esc(proj(E).perg.tv)}</p>${listaArgs('argTv', 'tv')}<button data-a="ok">Agora não</button></div>`); },
   argTv(a) { if (!gastar()) return; const m = pronunciamento(E, a); salvar(); resumo(E.jornal[0].t, '', m); },
   renome() { folha(`<div class="fx"><h2>Novo nome, mesma lei</h2>${proj(E).nomes.map((n, i) => `<button class="op" data-a="nome" data-v="${i}">${esc(n[0])}</button>`).join('')}<button data-a="ok">Deixar como está</button></div>`); },
   nome(i) { if (!gastar()) return; const m = renomear(E, +i); salvar(); resumo(E.nomeProj, 'A gráfica já está imprimindo os cartazes.', m); },
@@ -267,7 +273,7 @@ function telaApoio(auto) { folha(`<div class="fx"><h2>${auto ? 'Opa, que bom que
 function pedirApoio() { if (seg < APOIO.minutos * 60 || guarda.ler('apoio', 0) || dlg.open || !['jogo', 'fim'].includes(tela)) return; guarda.por('apoio', 1); telaApoio(true); }
 
 /* ---------- início ---------- */
-function iniciar(d) { if (d && d.E && d.E.v === 3) { E = d.E; if (d.tela === 'jogo' && !E.fim) { aba = d.aba || 'pol'; ir('jogo'); desenhar(); return; } } if (d && d.txt) $('txtProj').value = d.txt; ir(d && d.tela === 'criar' ? 'criar' : 'inicio'); }
+function iniciar(d) { if (d && d.E) atualizar(d.E); if (d && d.E && d.E.v === 4) { E = d.E; if (d.tela === 'jogo' && !E.fim) { aba = d.aba || 'pol'; ir('jogo'); desenhar(); return; } } if (d && d.txt) $('txtProj').value = d.txt; ir(d && d.tela === 'criar' ? 'criar' : 'inicio'); }
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ E, tela, aba, txt: $('txtProj').value }));
 if (hot && hot.ready) hot.ready(iniciar); else iniciar((hot && hot.data) || {});
 window.__jogo = { get E() { return E; }, set seg(v) { seg = v; }, contar };

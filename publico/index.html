@@ -60,7 +60,7 @@ textarea,input[type=text],input[type=password]{width:100%;font:500 18px/1.4 Barl
 <section id="criar" hidden><div class="meio">
 <div><button class="tx" data-a="voltar" style="padding-left:0">Voltar</button><h2 id="titCriar">Qual lei você quer aprovar?</h2></div>
 <form id="fProj"><label for="txtProj">Escreva qualquer coisa, boa ou absurda</label><textarea id="txtProj" maxlength="220" placeholder="Ex.: Toda família tem direito a uma capivara"></textarea>
-<div id="erroProj" class="erro" role="alert" hidden style="margin-top:10px"></div><button class="p" id="bAnalisar" style="width:100%;margin-top:10px">Mandar pra análise</button></form>
+<p class="sub" style="margin-top:6px">Sua lei pode ser lida por uma inteligência artificial. Não coloque dados pessoais.</p><div id="erroProj" class="erro" role="alert" hidden style="margin-top:10px"></div><button class="p" id="bAnalisar" style="width:100%;margin-top:10px">Mandar pra análise</button></form>
 <div id="parecer"></div>
 <div id="listaProntos"><h3>Sem ideia? Escolha uma lei pronta</h3><p class="sub" style="margin:4px 0 12px">Toque em uma pra jogar com ela. As barrinhas mostram a dificuldade, e os pontos são o que você ganha se conseguir aprovar.</p><div class="prontos" id="prontos"></div></div>
 </div></section>
@@ -96,7 +96,7 @@ textarea,input[type=text],input[type=password]{width:100%;font:500 18px/1.4 Barl
 .placar{display:grid;grid-template-columns:repeat(3,1fr)}.placar b{display:block;font:800 clamp(54px,17vw,92px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.placar span{font-size:16px}#narra{font:700 24px/1.2 "Barlow Condensed",sans-serif;min-height:60px}
 #fim{min-height:100svh;padding:0 0 40px}#fim .cab{padding:36px 0 30px;color:#fff}#fim h2{font-size:clamp(46px,13vw,84px);line-height:.92}#fim .cab p{font-size:19px;margin-top:12px}#fim .corpo{display:grid;gap:18px;padding-top:22px}#fim .corpo>p{font-size:19px}
 .nums{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:12px}.nums b{display:block;white-space:nowrap;font:800 clamp(30px,9vw,44px)/1 "Barlow Condensed",sans-serif}.nums span{font-size:15px;color:var(--sub)}.bts{display:grid;gap:10px}
-dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:92svh;border-radius:18px 18px 0 0;background:var(--papel);color:var(--ink);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0d1d63cc}@media(min-width:700px){dialog{margin:auto;border-radius:18px}}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:92svh;border-radius:18px 18px 0 0;background:var(--papel);color:var(--ink);overflow:auto;overscroll-behavior:contain}dialog:focus,dialog:focus-visible{outline:0}dialog::backdrop{background:#0d1d63cc}@media(min-width:700px){dialog{margin:auto;border-radius:18px}}
 .fx{padding:20px 16px 26px;display:grid;gap:14px}.fx .bts{margin-top:2px}.cena{background:var(--fundo-azul);color:#fff;display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 16px;align-items:end;padding-right:16px;min-height:132px}.cena svg{width:120px;height:100%;min-height:132px;display:block;align-self:stretch}.cena div{padding:16px 0}.cena small{font-size:15px;color:#cfd8ff;display:block;margin-top:4px}
 .balao{background:#fff;border-radius:4px 16px 16px;padding:14px 16px;font-size:19px;line-height:1.4;font-weight:500}.balao.meu{background:var(--azul);color:#fff;border-radius:16px 16px 4px;margin-left:12%}
 .op{text-align:left;background:#fff;border:2px solid var(--linha);width:100%;font-weight:500}.op b{display:block;font-size:15px;color:var(--azul)}
@@ -111,6 +111,6 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-heig
 <div class="placar" aria-live="off"><div style="color:var(--simp)"><b id="vS">0</b><span>Sim</span></div><div style="color:var(--naop)"><b id="vN">0</b><span>Não</span></div><div><b id="vA">0</b><span>Ausentes</span></div></div>
 <p id="narra" aria-live="polite"></p><div><button id="bPular" class="p" data-a="pular">Pular votação</button></div></div></section>
 <section id="fim" hidden></section>
-<dialog id="folha" aria-label="Janela do jogo"></dialog>
-<script>window.SITE=1</script><script src="dados.js"></script><script src="motor.js"></script><script src="arcos.js"></script><script src="analise.js"></script><script src="online.js"></script><script src="tela.js"></script>
+<dialog id="folha" tabindex="-1" aria-label="Janela do jogo"></dialog>
+<script>window.SITE=1</script><script src="dados.js"></script><script src="motor.js"></script><script src="arcos.js"></script><script src="contexto.js"></script><script src="analise.js"></script><script src="online.js"></script><script src="tela.js"></script>
 </body></html>

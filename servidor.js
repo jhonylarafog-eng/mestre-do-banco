@@ -8,12 +8,14 @@ db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=30
 CREATE TABLE IF NOT EXISTS conta(id INTEGER PRIMARY KEY, apelido TEXT NOT NULL, chave TEXT NOT NULL UNIQUE, senha TEXT NOT NULL, criada INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessao(hash TEXT PRIMARY KEY, conta INTEGER NOT NULL REFERENCES conta(id) ON DELETE CASCADE, vence INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS partida(id TEXT PRIMARY KEY, projeto TEXT NOT NULL, texto TEXT NOT NULL, via TEXT NOT NULL, inicio INTEGER NOT NULL, usada INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS resultado(conta INTEGER NOT NULL REFERENCES conta(id) ON DELETE CASCADE, chave TEXT NOT NULL, nome TEXT NOT NULL, pontos INTEGER NOT NULL, dif INTEGER NOT NULL, via TEXT NOT NULL, limpo INTEGER NOT NULL, quando INTEGER NOT NULL, PRIMARY KEY(conta, chave));`);
+CREATE TABLE IF NOT EXISTS resultado(conta INTEGER NOT NULL REFERENCES conta(id) ON DELETE CASCADE, chave TEXT NOT NULL, nome TEXT NOT NULL, pontos INTEGER NOT NULL, dif INTEGER NOT NULL, via TEXT NOT NULL, limpo INTEGER NOT NULL, quando INTEGER NOT NULL, PRIMARY KEY(conta, chave));
+CREATE TABLE IF NOT EXISTS lei(chave TEXT PRIMARY KEY, dados TEXT NOT NULL, ia INTEGER NOT NULL, quando INTEGER NOT NULL);`);
 
+try { db.exec('ALTER TABLE partida ADD COLUMN notas TEXT'); } catch {}
 // As mesmas regras do jogo rodam aqui: é o servidor que calcula os pontos, não o celular de quem joga
 const regras = vm.createContext({});
-vm.runInContext(['dados', 'motor', 'arcos', 'analise'].map(f => fs.readFileSync(path.join(PUB, f + '.js'), 'utf8').replace(/if \(typeof module[\s\S]*$/, '')).join('\n') +
-  '\n;globalThis.R={recusa,analisar,semAcento,PROJETOS,VIAS,pontos:(p,via,sem,crimes)=>pontos({livre:p,via,sem,crimes})};', regras);
+vm.runInContext(['dados', 'motor', 'arcos', 'contexto', 'analise'].map(f => fs.readFileSync(path.join(PUB, f + '.js'), 'utf8').replace(/if \(typeof module[\s\S]*$/, '')).join('\n') +
+  '\n;globalThis.R={recusa,analisar,pedidoIA,lerIA:(t,j)=>JSON.stringify(lerIA(t,JSON.parse(j))),semAcento,PROJETOS,VIAS,pontos:(p,via,sem,crimes)=>pontos({livre:p,via,sem,crimes})};', regras);
 const R = regras.R;
 
 const scrypt = promisify(crypto.scrypt), sha = t => crypto.createHash('sha256').update(t).digest('hex');
@@ -44,7 +46,37 @@ function ranking() {
 }
 const posicao = id => ranking().pontos.findIndex(x => x.id === id) + 1;
 
+// ---------- IA: lê a lei e escreve o conteúdo dela. Sem chave, sem cota ou com erro, o jogo usa a própria análise ----------
+const MODELOS_IA = (process.env.IA_MODELOS || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite').split(',').map(s => s.trim()).filter(Boolean), IA_POR_DIA = +process.env.IA_POR_DIA || 450, IA_URL = process.env.IA_URL || 'https://generativelanguage.googleapis.com';
+let usoIA = { dia: '', n: 0, pausa: 0 }; const emCurso = new Map();
+const chaveLei = t => R.semAcento(t).replace(/[^a-z0-9$%]+/g, ' ').trim();
+function acharLei(t) { const l = db.prepare('SELECT dados, ia FROM lei WHERE chave = ?').get(chaveLei(t)); return l ? { ...JSON.parse(l.dados), ia: l.ia } : null; }
+async function chamarIA(texto) {
+  const chave = process.env.GEMINI_API_KEY, dia = new Date().toISOString().slice(0, 10); if (usoIA.dia !== dia) usoIA = { dia, n: 0, pausa: 0 };
+  if (!chave || usoIA.n >= IA_POR_DIA || Date.now() < usoIA.pausa) return null;
+  for (const m of MODELOS_IA) { usoIA.n++;
+    try {
+      const r = await fetch(`${IA_URL}/v1beta/models/${encodeURIComponent(m)}:generateContent`, { method: 'POST', signal: AbortSignal.timeout(22000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: R.pedidoIA(texto) }] }], generationConfig: { responseMimeType: 'application/json', temperature: 1, maxOutputTokens: 6000 } }) });
+      if (!r.ok) { console.error('IA respondeu', r.status, 'no modelo', m); if (r.status === 429) usoIA.pausa = Date.now() + 60000; continue; }
+      const j = await r.json(), t = (j.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || '').join(''); if (!t) { console.error('IA sem texto:', j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason); continue; }
+      const c = t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1); JSON.parse(c); usoIA.pausa = 0; return c;
+    } catch (e) { console.error('IA falhou no modelo', m, e.name); } }
+  return null;
+}
+async function lerLei(texto) {
+  const k = chaveLei(texto), g = acharLei(texto); if (g && (g.ia || !process.env.GEMINI_API_KEY)) return g; if (emCurso.has(k)) return emCurso.get(k);
+  const p = (async () => { const c = await chamarIA(texto); const lei = c ? JSON.parse(R.lerIA(texto, c)) : JSON.parse(JSON.stringify(R.analisar(texto))); if (lei.recusa) return lei;
+    db.prepare('INSERT INTO lei VALUES (?,?,?,?) ON CONFLICT(chave) DO UPDATE SET dados=excluded.dados, ia=excluded.ia, quando=excluded.quando').run(k, JSON.stringify(lei), lei.ia ? 1 : 0, Date.now()); return lei; })().finally(() => emCurso.delete(k));
+  emCurso.set(k, p); return p;
+}
+
+// Guarda na partida quanto a lei valia quando o mandato começou, para a conta não mudar no meio
+const notas = p => ({ livre: true, nome: p.nome, desc: p.desc, pts: p.pts, dif: p.dif });
 const API = {
+  'POST /api/analisar': async (req, res, b, ip) => {
+    const t = String(b.texto || '').slice(0, 220); if (t.trim().length < 6) throw new Erro(400, 'Escreva pelo menos uma frase curta.'); const r = R.recusa(t); if (r) return { recusa: r };
+    if (!limite('ia' + ip, 25, 36e5)) return { lei: R.analisar(t) }; const l = await lerLei(t); return l.recusa ? { recusa: l.recusa } : { lei: l };
+  },
   'GET /api/eu': req => { const c = quem(req); return c ? { apelido: c.apelido, posicao: posicao(c.id) } : {}; },
   'GET /api/ranking': req => { const c = quem(req), r = ranking(), f = l => l.slice(0, 50).map(x => ({ apelido: x.apelido, pontos: x.pontos, leis: x.leis, maior: x.maior, lei: x.lei, eu: !!c && c.id === x.id })); return { pontos: f(r.pontos), dificil: f(r.dificil), total: r.pontos.length, posicao: c ? posicao(c.id) : 0 }; },
   'POST /api/criar': async (req, res, b, ip) => {
@@ -68,13 +100,13 @@ const API = {
     if (!limite('partida' + ip, 60, 36e5)) throw new Erro(429, 'Muitas partidas seguidas.');
     const via = String(b.via), id = String(b.projeto), texto = String(b.texto || '').slice(0, 220); if (!Object.hasOwn(R.VIAS, via)) throw new Erro(400, 'Partida inválida.');
     if (id === 'livre') { if (texto.trim().length < 6 || R.recusa(texto)) throw new Erro(400, 'Projeto recusado.'); } else if (!R.PROJETOS.some(p => p.id === id)) throw new Erro(400, 'Partida inválida.');
-    const pid = crypto.randomUUID(); db.prepare('INSERT INTO partida(id, projeto, texto, via, inicio) VALUES (?,?,?,?,?)').run(pid, id, texto, via, Date.now()); return { id: pid };
+    const pid = crypto.randomUUID(); db.prepare('INSERT INTO partida(id, projeto, texto, via, inicio, notas) VALUES (?,?,?,?,?,?)').run(pid, id, texto, via, Date.now(), id === 'livre' ? JSON.stringify(notas(acharLei(texto) || R.analisar(texto))) : null); return { id: pid };
   },
   'POST /api/resultado': (req, res, b) => {
     const c = quem(req); if (!c) throw new Erro(401, 'Entre na conta pra aparecer no ranking.');
     const g = db.prepare('SELECT * FROM partida WHERE id = ?').get(String(b.id)); if (!g || g.usada) throw new Erro(409, 'Esse resultado já foi enviado.');
     if (Date.now() - g.inicio < 45000) throw new Erro(400, 'Partida rápida demais pra valer no ranking.');
-    const p = g.projeto === 'livre' ? R.analisar(g.texto) : R.PROJETOS.find(x => x.id === g.projeto), sem = Math.max(1, Math.min(14, b.semana | 0)), cr = Math.max(0, b.crimes | 0), pts = R.pontos(p, g.via, sem, cr), k = R.semAcento(p.livre ? p.desc : p.nome).replace(/[^a-z0-9]+/g, ' ').trim();
+    const p = g.projeto === 'livre' ? (g.notas ? JSON.parse(g.notas) : R.analisar(g.texto)) : R.PROJETOS.find(x => x.id === g.projeto), sem = Math.max(1, Math.min(14, b.semana | 0)), cr = Math.max(0, b.crimes | 0), pts = R.pontos(p, g.via, sem, cr), k = R.semAcento(p.livre ? p.desc : p.nome).replace(/[^a-z0-9]+/g, ' ').trim();
     db.prepare('UPDATE partida SET usada = 1 WHERE id = ?').run(g.id);
     db.prepare('INSERT INTO resultado VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(conta, chave) DO UPDATE SET pontos=excluded.pontos, via=excluded.via, limpo=excluded.limpo, quando=excluded.quando WHERE excluded.pontos > pontos').run(c.id, k, p.nome, pts, p.dif, g.via, cr ? 0 : 1, Date.now());
     guardado.t = 0; return { pontos: pts, posicao: posicao(c.id) };

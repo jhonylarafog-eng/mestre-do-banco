@@ -1,7 +1,7 @@
 #!/bin/sh
 # Copia o jogo para a pasta pública, com os ajustes do site. Uso: ./montar.sh https://endereco
 set -e
-J=/home/claude/jogo; cp $J/dados.js $J/motor.js $J/arcos.js $J/analise.js $J/online.js $J/tela.js publico/
+J=/home/claude/jogo; cp $J/dados.js $J/motor.js $J/arcos.js $J/contexto.js $J/analise.js $J/online.js $J/tela.js publico/
 URL="$1" python3 - <<'P'
 import os
 u=os.environ['URL']; s=open('/home/claude/jogo/index.html').read()

@@ -305,7 +305,7 @@ const FUMACA = ['Governo estuda trocar a cor da faixa presidencial', 'Presidente
 // Resposta que combina com o argumento usado: [quando funciona, quando não cola]
 const RESP_POL = {
   bolso: ['Se dá pra provar que o dinheiro volta, eu consigo defender isso lá dentro.', 'O senhor está falando de dinheiro. O meu problema com o projeto não é dinheiro.'],
-  ordem: ['Segurança e regra clara. Com isso a minha bancada concorda.', 'Mais controle? Foi por ter controle demais que eu entrei na política.'],
+  ordem: ['Regra clara eu sempre defendi.', 'Mais controle? Foi por ter controle demais que eu entrei na política.'],
   familia: ['Falou de família, falou com o meu eleitor. Isso eu levo pra casa.', 'Usar a família dos outros pra vender projeto não me convence.'],
   liberdade: ['Deixar a pessoa decidir a própria vida. Nisso eu acredito.', 'Bonita palavra, liberdade. Só não vi ela escrita no projeto.'],
   justica: ['Se é pra diminuir a diferença entre quem tem e quem não tem, estou ouvindo.', 'Lá vem o discurso de rico contra pobre. Comigo não funciona.'],
