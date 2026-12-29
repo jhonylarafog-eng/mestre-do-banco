@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Aprova ou Cai: o jogo do presidente</title>
+<meta name="description" content="Você é o presidente. Escreva a lei mais absurda que conseguir e faça o Brasil aceitar. Jogo grátis no navegador, sem precisar de conta.">
+<meta property="og:type" content="website"><meta property="og:title" content="Aprova ou Cai"><meta property="og:description" content="Você é o presidente. Faça o Congresso aprovar a lei mais absurda do Brasil."><meta property="og:url" content="https://aprovaoucai-production.up.railway.app/"><meta property="og:image" content="https://aprovaoucai-production.up.railway.app/capa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png"><meta name="theme-color" content="#142c94"><meta name="apple-mobile-web-app-title" content="Aprova ou Cai">
+<meta name="claude:search" content="Jogo de estratégia e sátira política para o navegador. Você é o presidente do Brasil, escreve qualquer projeto de lei e tenta aprovar: janta com políticos fictícios, negocia, chantageia, convence o povo grupo por grupo e enfrenta a votação ao vivo num painel de 513 cadeiras. Visual azul, concreto e amarelo de Brasília. Parecido com simuladores de presidente e jogos de decisão.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Brasília: azul de palácio, concreto claro, terra vermelha, amarelo da faixa */
+:root{--azul:#1b3fc4;--fundo-azul:#12298a;--noite:#0d1d63;--papel:#efece4;--carta:#fff;--ink:#14183a;--sub:#575b78;--linha:#d7d3c6;--sol:#ffc91f;--terra:#c5402a;--sim:#0f8f63;--simp:#46e3a6;--naop:#ff7562}
+*{box-sizing:border-box;min-width:0}html{height:100%}
+body{margin:0;min-height:100%;color-scheme:light;background:var(--papel);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}h2{font-size:32px}h3{font-size:23px;font-weight:700}p{margin:0}
+button{font:600 17px/1.25 Barlow,sans-serif;color:inherit;cursor:pointer;border:0;border-radius:10px;min-height:48px;padding:11px 18px;background:#e2ded2;text-align:center;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.p{background:var(--sol);color:#1c1600}.az{background:var(--azul);color:#fff}.tx{background:none;text-decoration:underline;text-underline-offset:4px}
+.meio{max-width:760px;margin:0 auto;padding:0 16px}.sub{color:var(--sub);font-size:15px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#inicio{min-height:100svh;background:linear-gradient(#142c94,#3a55c9 38%,#f08a4b 66%,#f6b65a);color:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#inicio h1{font-size:clamp(68px,21vw,132px);line-height:.84;letter-spacing:-.01em;padding-top:clamp(28px,6vh,60px)}
+#inicio .lead{font-size:20px;font-weight:500;line-height:1.35;margin-top:14px;max-width:24em}
+#inicio .arte{position:absolute;inset:auto 0 0;width:100%;height:58%;}#inicio .meio{position:relative;z-index:1;width:100%}
+#inicio .bot{margin-top:auto;padding-bottom:20px;display:grid;gap:10px}#inicio .bot button{min-height:56px;font-size:19px}#inicio .dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#inicio .dois button{background:#0d1d63;color:#fff;font-size:17px;min-height:48px}#inicio small{font-size:13px;text-align:center;color:#ffe9dd}
+</style>
+<section id="inicio">
+<svg class="arte" viewBox="0 0 400 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="292" cy="120" r="46" fill="#ffe08a"/><path d="M0 178q60-22 130-10t140-8 130 10v60H0z" fill="#b4533c" opacity=".55"/>
+<path d="M0 206h400v214H0z" fill="#a83a24"/><path d="M0 206h400v12H0z" fill="#c8553a"/>
+<!-- palácio inventado, modernista -->
+<path d="M34 96h300l14 11H20z" fill="#fff8ea"/><path d="M20 107h328v7H20z" fill="#cfc3b4"/><path d="M52 114h266v88H52z" fill="#263a8f"/><path d="M52 114h266v18H52z" fill="#1b2a70"/>
+<g fill="#ffd77a"><path d="M74 146h26v44H74zM144 146h26v44h-26zM250 146h26v44h-26z"/></g>
+<g fill="#fff8ea"><path d="M26 114q26 40 0 92h12q22-50 8-92zM88 114q26 40 12 92h12q14-50-4-92zM158 114q20 40 14 92h12q6-50-6-92zM228 114q8 40 2 92h12q10-50 6-92zM290 114q-2 40-12 92h12q18-50 20-92zM332 114q-8 44-24 92h14q26-50 24-92z"/></g>
+<path d="M12 200h344l16 14H0z" fill="#f3e8d6"/><path d="M0 214h372v7H0z" fill="#8f3320"/>
+<path d="M366 20h4v190h-4z" fill="#f3e8d6"/><path d="M370 24q16-8 32 0v34q-16-8-32 0z" fill="#1f9d62"/><path d="M374 40l12-9 12 9-12 9z" fill="#ffd21f"/><circle cx="386" cy="40" r="4.4" fill="#1b3fc4"/>
+<!-- presidente de costas, com a pilha de projetos -->
+<path d="M196 262l74 158H112l50-158z" fill="#8a2d1b"/><path d="M171 226q0-26 20-26t20 26l5 58h-50z" fill="#14183a"/><path d="M191 200q20 0 20 26l5 58h-16z" fill="#252b5e"/><circle cx="191" cy="187" r="13" fill="#b57c55"/><path d="M178 187q-1-15 13-15t13 15q-3 7-13 7t-13-7z" fill="#2a1914"/>
+<path d="M173 212l37 34-5 9-34-33z" fill="#ffc91f"/><path d="M174 284h14v36h-14zM196 284h14v36h-14z" fill="#14183a"/>
+<g><path d="M226 292h54v28h-54z" fill="#fff8ea"/><path d="M226 299h54M226 306h54M226 313h54" stroke="#c9b99f" stroke-width="2"/><path d="M230 284l50-4 2 9-52 4z" fill="#fff"/><path d="M280 292h8v28h-8z" fill="#cdbfa9"/></g>
+</svg>
+<div class="meio"><h1>Aprova ou&nbsp;Cai</h1><p class="lead">Você é o presidente. Escreva a lei mais absurda que conseguir e faça o Brasil aceitar.</p></div>
+<div class="meio bot"><button class="p" data-a="novo" id="bNovo">Assumir a presidência</button><button class="az" data-a="continuar" id="bCont" hidden>Continuar mandato</button>
+<div class="dois"><button data-a="como">Como jogar</button><button data-a="ranking">Ranking</button></div><small>Sátira. Todos os personagens e partidos são inventados.</small></div>
+</section>
+
+<style>
+#criar{padding:22px 0 48px}#criar .meio{display:grid;gap:18px}label{font-weight:700;display:block;margin-bottom:6px}
+textarea,input[type=text],input[type=password]{width:100%;font:500 18px/1.4 Barlow,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px 14px}textarea{min-height:104px;resize:vertical}
+.erro{background:var(--terra);color:#fff;border-radius:10px;padding:12px 14px;font-weight:600}
+.prontos{display:grid;gap:8px}.prontos button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;background:#fff;align-items:center;font-weight:600}.prontos em{font:700 20px "Barlow Condensed",sans-serif;font-style:normal;color:var(--azul)}
+.nivel{display:flex;gap:4px;grid-column:1/-1}.nivel i{height:6px;flex:1;border-radius:3px;background:#dcd8cb}.nivel i.on{background:var(--terra)}
+.parecer{background:var(--fundo-azul);color:#fff;border-radius:14px;padding:20px;display:grid;gap:14px}.parecer h2{font-size:34px}.parecer .nivel i{background:#3a51b5;height:10px}.parecer .nivel i.on{background:var(--sol)}
+.parecer ul{margin:0;padding-left:20px}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.trio b{display:block;font:800 34px/1 "Barlow Condensed",sans-serif}.trio span{font-size:14px;color:#cfd8ff}
+.vias{display:grid;gap:8px}.vias label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;background:#fff;border:2px solid transparent;border-radius:10px;padding:12px;margin:0;font-weight:500;cursor:pointer}.vias label:has(:checked){border-color:var(--azul)}.vias input{width:20px;height:20px;accent-color:var(--azul);margin:3px 0 0}.vias b{display:block}.vias small{font-size:15px;color:var(--sub);display:block;line-height:1.4}
+</style>
+<section id="criar" hidden><div class="meio">
+<div><button class="tx" data-a="voltar" style="padding-left:0">Voltar</button><h2 id="titCriar">Qual lei você quer aprovar?</h2></div>
+<form id="fProj"><label for="txtProj">Escreva qualquer coisa, boa ou absurda</label><textarea id="txtProj" maxlength="220" placeholder="Ex.: Toda família tem direito a uma capivara"></textarea>
+<div id="erroProj" class="erro" role="alert" hidden style="margin-top:10px"></div><button class="p" id="bAnalisar" style="width:100%;margin-top:10px">Mandar pra análise</button></form>
+<div id="parecer"></div>
+<div id="listaProntos"><h3>Sem ideia? Escolha uma lei pronta</h3><p class="sub" style="margin:4px 0 12px">Toque em uma pra jogar com ela. As barrinhas mostram a dificuldade, e os pontos são o que você ganha se conseguir aprovar.</p><div class="prontos" id="prontos"></div></div>
+</div></section>
+
+<style>
+#jogo{padding-bottom:104px}.topo{background:var(--fundo-azul);color:#fff}.topo .meio{padding-top:12px;padding-bottom:14px}
+.l1{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}.acoes{display:flex;gap:6px;align-items:center;font-size:15px}.acoes i{width:14px;height:14px;border-radius:50%;border:2px solid var(--sol)}.acoes i.on{background:var(--sol)}
+.l1 button{background:none;min-height:40px;padding:6px 0 6px 10px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.nomep{font:700 21px/1.15 "Barlow Condensed",sans-serif;margin-top:2px}.hemi{display:block;width:100%;max-width:560px;margin:4px auto 0}.hemi text{font-family:"Barlow Condensed",sans-serif;fill:#fff;text-anchor:middle}
+.hemi circle{fill:#5a70cf;transition:fill .3s}.hemi .s{fill:var(--simp)}.hemi .n{fill:var(--naop)}
+.legenda{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;font-size:15px;margin-top:2px}.legenda b{font-weight:700}.legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.barras{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;font-size:15px}.barras div>span{display:flex;justify-content:space-between}.bar{height:9px;border-radius:5px;background:#3a51b5;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;border-radius:5px;transition:width .4s}
+.grana{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px;margin-top:10px;color:#cfd8ff}.grana span{white-space:nowrap}.grana b{color:#fff}
+.abas{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff}.abas .meio{display:grid;grid-template-columns:repeat(4,1fr);padding:0 6px;gap:0}.abas button{background:none;border-radius:0;padding:10px 2px;font-size:16px;border-bottom:4px solid transparent}.abas button[aria-selected=true]{border-color:var(--sol);color:var(--sol)}
+#vista{padding-top:18px;display:grid;gap:10px}.lista{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.gente{display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 14px;text-align:left;background:#fff;padding:0 14px 0 0;overflow:hidden;align-items:center;font-weight:500;min-height:92px}.gente svg{width:76px;height:100%;min-height:92px;grid-row:1/5;display:block}
+.gente strong{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin-top:9px}.gente small{font-size:14px;color:var(--sub);line-height:1.3}.gente .m{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:9px}.gente .bar{flex:1;background:#e2ded2;margin:0}
+.tag{font-size:14px;font-weight:700;white-space:nowrap}.fav{color:var(--sim)}.con{color:var(--terra)}.ind{color:#6d6a58}
+.acao{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;background:#fff;width:100%;align-items:center}.acao small{font-weight:400;font-size:15px;color:var(--sub);grid-column:1;line-height:1.35}.acao em{font-style:normal;font-size:14px;font-weight:700;color:var(--azul);grid-row:1/3;grid-column:2;text-align:right}.acao.risco em{color:var(--terra)}
+.jornal{list-style:none;margin:0;padding:0;background:#fff;border-radius:10px}.jornal li{padding:13px 16px;border-bottom:1px solid var(--linha);font:700 20px/1.2 "Barlow Condensed",sans-serif}.jornal li:last-child{border:0}.jornal small{display:block;font:500 14px Barlow,sans-serif;color:var(--sub);margin-bottom:2px}
+.pe{position:fixed;inset:auto 0 0;background:var(--papel);border-top:1px solid var(--linha);padding:10px 0 max(10px,env(safe-area-inset-bottom));z-index:6}.pe .meio{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pe button{min-height:54px;line-height:1.15}
+</style>
+<section id="jogo" hidden>
+<div class="topo"><div class="meio"><div class="l1"><span id="semana"></span><span class="acoes" id="acoes"></span><button data-a="menu">Menu</button></div><div class="nomep" id="nomep"></div>
+<svg class="hemi" id="hemi" viewBox="0 0 400 206" role="img" aria-label="Plenário da Câmara"></svg><div class="legenda" id="legenda"></div>
+<div class="barras" id="barras"></div><div class="grana" id="grana"></div></div></div>
+<div class="abas" role="tablist"><div class="meio" id="abas"></div></div><div class="meio" id="vista"></div>
+<div class="pe"><div class="meio"><button data-a="votarAgora" id="bVotar" class="az">Votar agora</button><button data-a="fechar" id="bFechar" class="p">Fechar a semana</button></div></div>
+</section>
+
+<style>
+#votacao{min-height:100svh;background:var(--noite);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:24px 0}#votacao .meio{width:100%;text-align:center;display:grid;gap:18px}
+.placar{display:grid;grid-template-columns:repeat(3,1fr)}.placar b{display:block;font:800 clamp(54px,17vw,92px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.placar span{font-size:16px}#narra{font:700 24px/1.2 "Barlow Condensed",sans-serif;min-height:60px}
+#fim{min-height:100svh;padding:0 0 40px}#fim .cab{padding:36px 0 30px;color:#fff}#fim h2{font-size:clamp(46px,13vw,84px);line-height:.92}#fim .cab p{font-size:19px;margin-top:12px}#fim .corpo{display:grid;gap:18px;padding-top:22px}#fim .corpo>p{font-size:19px}
+.nums{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:12px}.nums b{display:block;white-space:nowrap;font:800 clamp(30px,9vw,44px)/1 "Barlow Condensed",sans-serif}.nums span{font-size:15px;color:var(--sub)}.bts{display:grid;gap:10px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:92svh;border-radius:18px 18px 0 0;background:var(--papel);color:var(--ink);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0d1d63cc}@media(min-width:700px){dialog{margin:auto;border-radius:18px}}
+.fx{padding:20px 16px 26px;display:grid;gap:14px}.fx .bts{margin-top:2px}.cena{background:var(--fundo-azul);color:#fff;display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 16px;align-items:end;padding-right:16px;min-height:132px}.cena svg{width:120px;height:100%;min-height:132px;display:block;align-self:stretch}.cena div{padding:16px 0}.cena small{font-size:15px;color:#cfd8ff;display:block;margin-top:4px}
+.balao{background:#fff;border-radius:4px 16px 16px;padding:14px 16px;font-size:19px;line-height:1.4;font-weight:500}.balao.meu{background:var(--azul);color:#fff;border-radius:16px 16px 4px;margin-left:12%}
+.op{text-align:left;background:#fff;border:2px solid var(--linha);width:100%;font-weight:500}.op b{display:block;font-size:15px;color:var(--azul)}
+.mud{display:flex;flex-wrap:wrap;gap:6px}.mud span{font-size:15px;font-weight:700;border-radius:6px;padding:4px 9px;background:#d5efe4;color:#0a5f42}.mud .r{background:#f8dad3;color:#8d2815}
+.sit{background:#fff3c4;border-radius:10px;padding:12px 14px}.local{font-size:16px;color:var(--sub);font-style:italic}.saldo{background:#fff3c4;border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.pistas{display:grid;gap:8px}.pistas p{background:#fff;border-radius:8px;padding:10px 12px;font-size:16px}.pistas .v{background:none;border:2px dashed #bdb8a8;color:var(--sub)}
+.chave{font:600 16px/1.4 ui-monospace,Menlo,monospace;background:#fff;border-radius:10px;padding:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.rank{list-style:none;padding:0;margin:0;background:#fff;border-radius:10px}.rank li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 14px;border-bottom:1px solid var(--linha);align-items:center}.rank li:last-child{border:0}.rank b{font:800 26px/1 "Barlow Condensed",sans-serif;color:var(--azul)}.rank .eu{background:#fff3c4}.rank span b{color:inherit;font:700 18px Barlow,sans-serif}.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{padding:8px 4px;font-size:15px}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.rank small{display:block;font-size:14px;color:var(--sub)}
+</style>
+<section id="votacao" hidden><div class="meio"><h2 id="vNome"></h2><svg class="hemi" id="hemiV" viewBox="0 0 400 206" aria-hidden="true"></svg>
+<div class="placar" aria-live="off"><div style="color:var(--simp)"><b id="vS">0</b><span>Sim</span></div><div style="color:var(--naop)"><b id="vN">0</b><span>Não</span></div><div><b id="vA">0</b><span>Ausentes</span></div></div>
+<p id="narra" aria-live="polite"></p><div><button id="bPular" class="p" data-a="pular">Pular votação</button></div></div></section>
+<section id="fim" hidden></section>
+<dialog id="folha" aria-label="Janela do jogo"></dialog>
+<script>window.SITE=1</script><script src="dados.js"></script><script src="motor.js"></script><script src="arcos.js"></script><script src="analise.js"></script><script src="online.js"></script><script src="tela.js"></script>
+</body></html>
