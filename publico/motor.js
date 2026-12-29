@@ -9,7 +9,7 @@ const LIDERES = Object.keys(GENTE).filter(k => GENTE[k].votos);
 // projeto = id de um projeto pronto ou o objeto que saiu do analisador
 function novaPartida(projeto, via, nome) {
   const livre = typeof projeto === 'object' ? projeto : null, p = livre || PROJETOS.find(x => x.id === projeto), E = {
-    v: 4, mortes: 0, nome, pend: [], ameacas: 0, proj: p.id, livre, via, sem: 1, ac: 3, aprov: 50, susp: 8, limpo: 9, sujo: 0,
+    v: 4, mortes: 0, pegas: 0, nome, pend: [], ameacas: 0, proj: p.id, livre, via, sem: 1, ac: 3, aprov: 50, susp: 8, limpo: 9, sujo: 0,
     grupos: { ...p.apoio }, gente: {}, usados: {}, nomeProj: p.nome, renomeou: false, tv: 0, fumaca: 0,
     jornal: [], crimes: 0, evs: [], caio: Math.random() < .5 ? 'traidor' : 'leal', caioFora: false, pauta: false, fim: null
   };
@@ -58,13 +58,26 @@ const nivelRisco = r => r < 28 ? 'baixo' : r < 45 ? 'médio' : r < 62 ? 'alto' :
 // Convencer: o mesmo argumento repetido perde força
 function forca(E, alvo, gosta, arg) { const chave = alvo + '|' + arg, n = E.usados[chave] || 0; E.usados[chave] = n + 1; return { f: (gosta[arg] || 0) * proj(E).args[arg][1], n }; }
 function convencerGrupo(E, g, arg) {
+  if (ehBlefe(arg)) {
+    const st = blefar(E, g, arg), n = E.usados[g + '|' + arg] || 0; E.usados[g + '|' + arg] = n + 1; const a = Math.max(0, POVO[g].gosta[arg] || 0);
+    let d = [(9 + a * 4) * Math.pow(.6, n), 1, -6][st]; if (d > 0 && E.grupos[g] > 60) d *= .6; if (st === 2) pegarMentira(E);
+    return { q: st === 0 ? 0 : st === 1 ? 1 : 2, st, m: aplicar(E, { g: { [g]: d }, aprov: [2, 0, -2][st] }), fala: falaBlefe(E, g, arg, st) };
+  }
   const { f, n } = forca(E, g, POVO[g].gosta, arg); let d, q;
   if (f < .45) { d = f < 0 ? -7 : -3; q = 2; } else { d = f * 8.5 * Math.pow(.5, n); q = f > 1.25 && n < 1 ? 0 : 1; }
   if (d > 0 && E.grupos[g] > 60) d *= .6;
   const m = aplicar(E, { g: { [g]: d }, aprov: d > 0 ? 1 : -1 });
   return { q, m, fala: n && d > 0 && n > 1 ? 'O senhor já me falou isso. Tem outra coisa?' : respostaArg(proj(E), arg, q !== 2, true) + (proj(E).resp ? '' : ' ' + POVO[g].fala[q]) };
 }
-function convencerPolitico(E, k, arg) {
+function pegarMentira(E) { E.pegas++; if (E.pegas === 2) manchete(E, 'Jornal confere os números do presidente, e a conta não fecha'); if (E.pegas === 5) manchete(E, 'Site cria contador de mentiras do presidente'); }
+function convencerPolitico(E, k, arg, momento) {
+  if (ehBlefe(arg)) {
+    const x = E.gente[k], st = blefar(E, k, arg, momento), n = E.usados[k + '|' + arg] || 0; E.usados[k + '|' + arg] = n + 1; const a = Math.max(0, GENTE[k].gosta[arg] || 0), d = [(8 + a * 3) * Math.pow(.6, n), 1, -7][st];
+    x.conv = lim(x.conv + d, -20, 34); const mm = aplicar(E, { p: { [k]: [6, 0, -7][st] }, susp: st === 2 && k === 'aurelio' ? 4 : 0 }); if (st === 2) pegarMentira(E);
+    // Quem acreditou pode conferir a conta depois
+    if (st === 0 && Math.random() < .45 - BLEFE[k].fe * .4) agenda(E, k, 'checou', 2 + Math.round(Math.random()));
+    mm.unshift({ t: GENTE[k].cara.fem ? 'Convencida do projeto' : 'Convencido do projeto', d: Math.round(d), bom: d > 0 }); return { bom: st === 0, st, forte: st === 0, m: mm, repetiu: n > 0, fala: falaBlefe(E, k, arg, st) };
+  }
   const { f, n } = forca(E, k, GENTE[k].gosta, arg), x = E.gente[k]; let d;
   if (f < .45) d = -5; else d = f * 5.5 * Math.pow(.35, n);
   x.conv = lim(x.conv + d, -20, 34);
@@ -74,7 +87,9 @@ function convencerPolitico(E, k, arg) {
 }
 function pronunciamento(E, arg) {
   const g = {}; let bons = 0;
-  for (const k in POVO) { const { f, n } = forca(E, k, POVO[k].gosta, arg); const d = f < .45 ? (f < 0 ? -4 : -1) : f * 4.2 * Math.pow(.5, n); if (d > 0) bons++; g[k] = d; }
+  for (const k in POVO) { if (ehBlefe(arg)) { const st = blefar(E, k, arg), n = E.usados[k + '|' + arg] || 0; E.usados[k + '|' + arg] = n + 1; g[k] = [(5 + Math.max(0, POVO[k].gosta[arg] || 0) * 2.2) * Math.pow(.6, n), 0, -3][st]; if (st === 0) bons++; continue; }
+    const { f, n } = forca(E, k, POVO[k].gosta, arg); const d = f < .45 ? (f < 0 ? -4 : -1) : f * 4.2 * Math.pow(.5, n); if (d > 0) bons++; g[k] = d; }
+  if (ehBlefe(arg) && bons < 4) pegarMentira(E);
   E.tv = E.sem; manchete(E, bons > 4 ? 'Pronunciamento em rede nacional convence boa parte do país' : bons > 2 ? 'Pronunciamento divide opiniões na mesa do jantar' : 'Pronunciamento vira piada antes de terminar');
   return aplicar(E, { g, aprov: bons > 3 ? 2 : -2 });
 }

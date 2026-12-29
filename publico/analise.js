@@ -119,9 +119,10 @@ Senão, responda só este JSON, em português do Brasil falado, frases curtas, e
 "inc":0-100 (chance de o Supremo derrubar),
 "apoio":{"trab":n,"emp":n,"jov":n,"apo":n,"rel":n,"cam":n,"ser":n} (0 a 82: apoio inicial de trabalhadores, empresários, jovens, aposentados, religiosos, campo, servidores),
 "base":{"renata":n,"otavio":n,"paiva":n,"heitor":n,"ivone":n,"augusto":n} (-42 a 62: simpatia inicial de cada político),
-"args":{"bolso":["frase",peso],"ordem":["frase",peso],"familia":["frase",peso],"liberdade":["frase",peso],"justica":["frase",peso],"patria":["frase",peso]} (o que o presidente diria pra defender esta lei por esse ângulo; pode ser mentira descarada ou exagero; peso 0.5 a 1.5 = quanto cola),
+"args":{"bolso":["frase",peso],"ordem":["frase",peso],"familia":["frase",peso],"liberdade":["frase",peso],"justica":["frase",peso],"patria":["frase",peso]} (o que o presidente diria pra defender esta lei por esse ângulo; peso 0.5 a 1.5 = quanto cola. IMPORTANTE: "bolso" e "patria" são sempre MENTIRAS GIGANTES, no assunto exato desta lei, ditas com tanta segurança que alguém poderia acreditar, como discurso sério de presidente, sem piada: bolso promete investimento gigantesco e um retorno de dezenas de trilhões de reais por ano; patria diz que o Brasil vai virar a maior referência mundial naquele assunto. Não cite instituição, empresa ou pesquisador real. As outras quatro são engraçadas e específicas),
 "resp":{"bolso":["reação de quem gostou","reação de quem não engoliu"],"ordem":[..],"familia":[..],"liberdade":[..],"justica":[..],"patria":[..]} (resposta direta ao argumento correspondente, sem dizer o gênero de quem fala),
 "perg":{"renata":"","otavio":"","paiva":"","heitor":"","ivone":"","augusto":"","helena":"","aurelio":"","trab":"","emp":"","jov":"","apo":"","rel":"","cam":"","ser":"","tv":""} (a pergunta que cada um faz ao presidente sobre esta lei, no jeito de cada um, 1 ou 2 frases),
+"mentira":{"bolso":"só o que foi prometido no argumento bolso, ex.: 30 trilhões por ano","patria":"só o que foi prometido no argumento patria, ex.: o Brasil liderando o mundo em exploração espacial"},
 "nomes":["3 nomes de marketing que disfarçam esta lei, até 28 letras"],
 "fim":"2 frases engraçadas sobre o que aconteceu com o país depois que a lei foi aprovada"}
 Quem são: renata, deputada progressista, direitos civis; otavio, deputado conservador, segurança e família; paiva, chefe do centrão, só pensa em cargo; heitor, produtor rural, seco; ivone, sindicalista, ex-motorista de ônibus; augusto, presidente da Câmara, vaidoso; helena, ministra do Supremo, séria; aurelio, chefe da polícia, desconfiado; trab, Wellington, motoboy; emp, Patrícia, dona de padaria; jov, Kauã, estudante de 22 anos; apo, Dona Cida, 71; rel, Josué, líder de igreja; cam, Seu Valdir, produtor; ser, Simone, professora; tv, pergunta de jornalista.
@@ -135,11 +136,12 @@ function lerIA(txt, r) {
   for (const g of GRUPOS_ID) p.apoio[g] = num(r.apoio[g], 0, 82, p.apoio[g]); for (const k of POL_ID) p.base[k] = num(r.base[k], -42, 62, p.base[k]);
   p.resp = {}; for (const k in p.args) { const a = r.args && r.args[k], e = r.resp && r.resp[k]; if (Array.isArray(a)) p.args[k] = [str(a[0], 170, p.args[k][0]), lim(+a[1] || .8, .5, 1.5)]; if (Array.isArray(e) && str(e[0], 170, 0) && str(e[1], 170, 0)) p.resp[k] = [str(e[0], 170), str(e[1], 170)]; }
   if (r.perg) for (const k in p.perg) p.perg[k] = str(r.perg[k], 220, p.perg[k]);
+  if (r.mentira) for (const k in p.mentira) p.mentira[k] = str(r.mentira[k], 90, p.mentira[k]).replace(/[.!]+$/, '');
   if (Array.isArray(r.nomes)) p.nomes = p.nomes.map((n, i) => [str(r.nomes[i], 34, n[0]), n[1]]);
   if (Array.isArray(r.motivos) && r.motivos.length) p.motivos = r.motivos.slice(0, 3).map(m => str(m, 110, 'é complicado'));
   // Se a IA achou mais absurdo do que os números dizem, a resistência sobe até combinar
   const alvo = num(r.absurdo, 0, 100, 0) * .97, falta = alvo - dificuldade(p); if (alvo > 60 && falta > 0) for (const k of POL_ID) p.base[k] = Math.round(lim(p.base[k] - falta / .6, -42, 62));
   return fecharProjeto(p);
 }
-for (const p of PROJETOS) fecharPronto(p);
+for (const p of PROJETOS) { fecharPronto(p); comMentiras(p, { tipo: 'outro' }, p.curto); }
 function fecharPronto(p) { const { trava, dif, pts } = p; fecharProjeto(p); Object.assign(p, { trava, dif, pts }); }

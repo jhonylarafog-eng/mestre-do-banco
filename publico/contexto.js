@@ -94,12 +94,37 @@ const CTX = {
 };
 // Assuntos que mudam alguns argumentos
 const TEMPERO = [
-  { re: /\blua\b|marte|espaco|planeta|foguete/, a: { bolso: 'Vai nascer uma indústria espacial brasileira. É emprego que não acaba mais.', familia: 'Imagina a foto da família inteira lá em cima.', patria: 'Os americanos pousaram seis vezes na Lua. A gente vai fazer disso rotina.' } },
-  { re: /neymar|futebol|selecao|copa|hexa|jogador|estadio/, a: { bolso: 'O futebol vai virar a maior potência econômica do país e render bilhões por ano.', patria: 'Com isso o Hexa vem. E ninguém vai lembrar quanto custou.' } },
+  { re: /\blua\b|marte|espaco|planeta|foguete/, a: { ordem: 'Os americanos pousaram seis vezes na Lua. A gente vai fazer disso rotina.', familia: 'Imagina a foto da família inteira lá em cima, que coisa linda.' } },
+  { re: /neymar|futebol|selecao|copa|hexa|jogador|estadio/, a: { familia: 'Com isso o Hexa vem. Imagina a família toda junta na final.' } },
   { re: /feriado|folga|segunda|sexta/, a: { familia: 'É mais um dia pra almoçar com quem você ama.', liberdade: 'Esse dia vai ser seu, não do seu chefe.' } },
-  { re: /cachorro|gato|capivara|papagaio|bicho|animal/, a: { familia: 'Bicho em casa une a família. Todo mundo sabe disso.', bolso: 'Animal não pede aumento, não faz greve e não desvia verba.' } },
-  { re: /celular|internet|whatsapp|tiktok|instagram|postage|rede social|carinha/, a: { familia: 'Todo mundo vai voltar a se olhar na cara na hora do almoço.', bolso: 'Menos tempo na tela é menos compra por impulso.' } }
+  { re: /cachorro|gato\b|capivara|papagaio|bicho|animal|cavalo|galinha/, a: { familia: 'Bicho em casa une a família. Todo mundo sabe disso.', ordem: 'Animal não pede aumento, não faz greve e não desvia verba.' } },
+  { re: /celular|internet|whatsapp|tiktok|instagram|postage|rede social|carinha/, a: { familia: 'Todo mundo vai voltar a se olhar na cara na hora do almoço.' } }
 ];
+
+// AS DUAS MENTIRAS BONITAS: toda lei ganha uma promessa de trilhões e uma de liderança mundial, no assunto dela.
+// O primeiro assunto que combinar vale. O texto já vem com "em", "na" ou "no".
+const BICHOS = { capivara: 'da capivara', cachorro: 'do cachorro', gato: 'do gato', papagaio: 'do papagaio', galinha: 'da galinha', cavalo: 'do cavalo', pombo: 'do pombo', jacare: 'do jacaré', macaco: 'do macaco', vaca: 'da vaca', burro: 'do burro', bicho: 'dos bichos', animal: 'dos animais', animais: 'dos animais' };
+const SETORES = [
+  [/jogo do bicho|aposta|cassino|loteria|\bbets?\b/, 'na indústria das apostas'],
+  [/\blua\b|\bmarte\b|espaco|planeta|foguete|\bsol\b/, 'em exploração espacial'], [/alienigena|disco voador|\bet\b/, 'em contato com outros planetas'], [/dinossauro/, 'em ressurreição de dinossauro'], [/viajar no tempo/, 'em viagem no tempo'], [/bomba|nuclear|atomica/, 'em tecnologia nuclear'], [/neymar|futebol|selecao|copa|hexa|estadio|jogador/, 'na indústria do futebol'],
+  [/peruca|cabelo|careca|bigode|barba|maquiagem/, 'na indústria da beleza'], [/crocs|chinelo|roupa|cueca|calcinha|sunga|bone\b|sapato|terno/, 'na moda'], [/chorar|triste|sorrir|\brir\b|feliz|abraco|beij/, 'em saúde emocional'], [/dormir|soneca|cochilo|\bsono\b|cama/, 'na ciência do sono'],
+  [/churrasco|picanha|carne/, 'na gastronomia do churrasco'], [/cerveja|cachaca|bebida|\bbar\b/, 'na indústria da bebida'], [/cafe\b|pao de queijo|coxinha|pizza|feijao|arroz|comida|almoco|acai|chocolate/, 'em gastronomia'], [/carnaval|festa|balada/, 'na indústria da festa'], [/pagode|funk|sertanejo|musica|hino|cantar/, 'na indústria da música'],
+  [/carinha|emoji|postage|comentari|curtida|reagir|reage/, 'em educação digital'], [/internet|celular|whatsapp|tiktok|instagram|videogame|robo|inteligencia artificial/, 'em tecnologia digital'], [/namor|casar|casamento|casad|divorci|solteir|\bex\b|corno|traicao/, 'em relacionamento humano'],
+  [/feriado|folga|ferias|jornada|6x1|trabalhar (menos|depois)|segunda|sexta/, 'em qualidade de vida'], [/salario|renda|auxilio|bolsa/, 'em poder de compra'], [/\bsus\b|hospital|saude|medic|remedio|vacina|dentista/, 'em medicina'], [/escola|professor|creche|faculdade|universidade|estud|aula/, 'em educação'],
+  [/aluguel|\bcasas?\b|moradia|apartamento/, 'na construção civil'], [/onibus|metro\b|carro|moto\b|gasolina|bicicleta|aviao|trem/, 'em mobilidade'], [/soja|fazenda|agro|\bgado\b|boi\b|plant|horta|arvore|floresta|amazonia/, 'no agronegócio sustentável'], [/arma|pistola|fuzil|exercito|guerra|invadir/, 'na indústria da defesa'], [/argentina|paraguai|chile|estados unidos|portugal|comprar o/, 'em diplomacia'],
+  [/igreja|deus|biblia|reza|orar\b/, 'no turismo da fé'], [/impost|taxa|tribut|dinheiro|milh|bilh|arrecad|banco|pix/, 'no mercado financeiro'], [/pres[oa]\b|prender|cadeia|prisao|crime|bandid|ladrao|matar|mort|execut|22h|noite/, 'em segurança pública'], [/politic|deputad|senador|ministr|governador|prefeit|congresso|eleic|presidente/, 'em gestão pública'], [/praia|sol\b|viaj|turis|mar\b/, 'no turismo']
+];
+function mentiras(f, nome, s, h) {
+  const bicho = !/jogo do bicho/.test(s) && Object.keys(BICHOS).find(b => new RegExp('\\b' + b + 's?\\b').test(s)), achou = bicho ? 'na economia ' + BICHOS[bicho] : (SETORES.find(x => x[0].test(s)) || [])[1];
+  const acao = /^(obriga|naopode)$/.test(f.tipo) && f.tipo === 'obriga' && f.V.length < 45 ? 'na arte de ' + f.V : null, em = achou || acao, n = 15 + h % 46, x = 7 + h % 13, k = 12 + (h >>> 3) % 70, e = (h >>> 5) % 3;
+  const D = em ? [`A gente vai atrair um investimento gigantesco ${em}. A equipe econômica calcula um retorno de ${n} trilhões de reais por ano pro Brasil.`, `Cada real investido ${em} volta multiplicado por ${x}. Em pouco tempo, são ${n} trilhões por ano, e isso vira hospital, escola e estrada.`, `Já tem fundo estrangeiro esperando só a lei sair. ${maiuscula(em)}, o Brasil vai faturar ${n} trilhões de reais por ano.`]
+    : [`A equipe econômica já fez a conta: "${nome}" traz um retorno de ${n} trilhões de reais por ano pro país.`, `Pode parecer estranho, mas cada real gasto com "${nome}" volta multiplicado por ${x}. São ${n} trilhões por ano.`, `Já tem investidor estrangeiro esperando só a lei sair. "${nome}" vai render ${n} trilhões de reais por ano.`];
+  const P = em ? [`O Brasil vai se tornar a maior referência mundial ${em}. Já recebi ${k} países no palácio querendo entender o nosso modelo.`, `Em cinco anos, o Brasil vai liderar o mundo ${em}, e as grandes potências vão ter que aprender com a gente.`, `Toda grande nação começou com uma decisão que parecia loucura. ${maiuscula(em)}, a próxima potência vai ser o Brasil.`]
+    : [`Com "${nome}", o Brasil vira referência mundial. Já recebi ${k} países no palácio querendo entender o nosso modelo.`, `Em cinco anos, o mundo inteiro vai estudar "${nome}", e quem vai dar a aula é o Brasil.`, `Toda grande nação começou com uma decisão que parecia loucura. A nossa vai ser "${nome}".`];
+  return { bolso: D[e], patria: P[(e + 1) % 3], x: { bolso: `${n} trilhões por ano`, patria: em ? `o Brasil liderando o mundo ${em}` : 'o Brasil virando referência mundial' } };
+}
+const espalhar = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
+function comMentiras(p, f, nome) { const m = mentiras(f, nome, semAcento(p.livre ? p.desc : p.nome), espalhar(semAcento(p.nome))); p.args.bolso[0] = m.bolso; p.args.patria[0] = m.patria; p.mentira = m.x; return p; }
 // Pergunta final de cada pessoa, do jeito dela
 const JEITO = { renata: 'E quem eu defendo, ganha o que com isso?', otavio: 'Como eu explico isso pros meus eleitores?', paiva: 'E o meu pessoal, onde entra nessa história?', heitor: 'E o campo, ganha o quê?', ivone: 'Fala simples, que eu vou ter que repetir isso no terminal.', augusto: 'E como é que eu fico nessa foto?', helena: 'E a Constituição, o senhor chegou a abrir?', aurelio: 'Isso é sério ou é pra me distrair de outra coisa?',
   trab: 'Eu trabalho 12 horas por dia. O que isso muda pra mim?', emp: 'Vai sobrar imposto pra quem tem comércio?', jov: 'Isso é real ou é meme?', apo: 'Meu filho, explica devagar.', rel: 'O que isso muda dentro de casa?', cam: 'Aqui na roça isso serve pra quê?', ser: 'Tem algum estudo, ou o senhor inventou agora?' };
@@ -112,7 +137,7 @@ function contextualizar(p, txt) {
   for (const t of TEMPERO) if (t.re.test(s) && f.tipo !== 'mata') for (const k in t.a) p.args[k][0] = t.a[k];
   let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   p.perg = {}; Object.keys(JEITO).forEach((k, i) => p.perg[k] = c.q[(h + i) % c.q.length] + ' ' + JEITO[k]);
-  p.perg.tv = c.q[h % c.q.length]; p.boas = c.b; p.ruins = c.r; p.frase = f; return p;
+  p.perg.tv = c.q[h % c.q.length]; p.boas = c.b; p.ruins = c.r; p.frase = f; return comMentiras(p, f, txt.length < 60 ? txt : p.curto);
 }
 const PERG_PRONTOS = {
   feriado: ['Toda segunda? E quem abre a padaria, o hospital, o posto?', 'E a terça vai virar a nova segunda. O senhor pensou nisso?', 'O chefe do meu eleitor vai aceitar isso?'],
@@ -129,3 +154,32 @@ function respostaArg(p, arg, ok, povo) {
   const l = ok ? p.boas : p.ruins, i = Object.keys(ARGS).indexOf(arg), base = (povo ? RESP_POVO : RESP_POL)[arg][ok ? 0 : 1];
   return l ? (i % 2 ? base + ' ' + l[i % l.length] : l[i % l.length]) : base;
 }
+
+// ---------- BLEFE: "bolso" e "patria" são mentiras. Cada um acredita, se confunde ou desconfia do seu jeito ----------
+// fe = facilidade de acreditar (0 a 1). falas = [acreditou, não entendeu, não acreditou]. {x} = o que foi prometido
+const BLEFE = {
+  renata: { fe: .3, f: ['Se for verdade... {x} muda a vida de muita gente. Me manda isso por escrito.', 'Espera. {x}? Eu me perdi no meio da conta. Isso está em qual documento?', '{x}. Presidente, eu li processo a vida inteira. Eu sei quando alguém inventa um número.'] },
+  otavio: { fe: .28, f: ['{x}? Se a equipe econômica assinou embaixo, eu mudo o meu discurso de amanhã.', 'Não acompanhei. {x}, saindo exatamente de onde?', 'Fui promotor por 18 anos. {x} é o tipo de frase que eu ouvia antes de uma confissão.'] },
+  paiva: { fe: .45, f: ['{x}! Presidente, nem precisa ser verdade. Precisa só o meu pessoal acreditar.', 'Bonito, bonito. Não entendi nada, mas anotei: {x}.', '{x}? Eu já vendi essa pra outros três presidentes. Tenta outra.'] },
+  heitor: { fe: .35, f: ['{x}. Se entrar metade disso no campo, eu salvo a fazenda. Tô dentro.', 'Fala de novo, devagar. {x}. Isso é bom ou é ruim?', 'Eu vendo soja, presidente. Eu sei fazer conta. {x} não existe.'] },
+  ivone: { fe: .35, f: ['{x}... Dá pra resolver a vida de todo mundo que pega o meu ônibus. Se for sério, eu brigo por isso.', '{x}? Traduz. Quantas passagens de ônibus dá isso?', 'Já me prometeram muita coisa. {x} foi a mentira mais bonita até agora.'] },
+  augusto: { fe: .68, f: ['{x}! E sou eu quem anuncia? Preciso ligar pro meu fotógrafo.', 'Impressionante. Eu não entendi, mas soa bem. Pode repetir quando tiver câmera?', '{x}? Se eu falar isso em público e for mentira, quem passa vergonha sou eu.'] },
+  helena: { fe: .1, f: ['Se os documentos confirmarem {x}, eu reconheço que o interesse público existe.', '{x}. Isso é um argumento jurídico ou uma propaganda? Fiquei em dúvida.', 'O senhor acabou de me dizer {x} sem ficar vermelho. Isso, sim, me impressiona.'] },
+  aurelio: { fe: .1, f: ['{x}. Eu vou conferir. Se bater, o senhor subiu no meu conceito.', 'Não entendi o que {x} tem a ver com a nossa conversa.', '{x}. O senhor piscou duas vezes quando falou isso.'] },
+  trab: { fe: .5, f: ['Rapaz, {x}? Aí sim! Vou mandar no grupo dos motoboys agora.', 'Peraí, {x}? Isso chega em mim ou fica lá em cima?', '{x}, e a minha moto com o pneu careca. Conta outra.'] },
+  emp: { fe: .35, f: ['{x}? Se for assim, eu abro a segunda padaria.', 'Eu fecho caixa todo dia e não entendi essa conta de {x}.', '{x}. Presidente, eu tenho contador. Ele ia rir muito.'] },
+  jov: { fe: .33, f: ['Mano, {x}? Isso é gigante. Vou fazer um vídeo.', 'Buguei. {x} como, exatamente?', 'Joguei aqui no celular. {x} é fake.'] },
+  apo: { fe: .78, f: ['Jesus amado, {x}! Eu sabia que o senhor era um homem bom.', 'Meu filho, não entendi. {x} é de dinheiro ou de quê?', 'Eu sou velha, não sou boba. {x}...'] },
+  rel: { fe: .6, f: ['{x}. Isso é uma bênção pro nosso povo. Vou falar no culto.', 'Preciso orar sobre isso. {x} é muita coisa pra eu entender hoje.', 'A Bíblia fala de quem promete {x} e não entrega.'] },
+  cam: { fe: .48, f: ['{x}! O Brasil merece. Já não era sem tempo.', 'Rapaz, {x}... Aqui não pega bem o sinal, repete.', 'Promessa boa demais eu só acredito depois da colheita. {x}, sei.'] },
+  ser: { fe: .14, f: ['Se {x} tiver fonte, eu levo pra sala de aula amanhã.', '{x} em que prazo, com que base? O senhor pulou uma parte.', 'Qual é a fonte de {x}? "Vozes da minha cabeça" não vale.'] }
+};
+const ehBlefe = arg => arg === 'bolso' || arg === 'patria';
+// Chance de acreditar: a pessoa, a relação, a sua fama e o momento em que você fala
+function chanceBlefe(E, id, arg, momento) {
+  const pol = GENTE[id], b = BLEFE[id], g = (pol || POVO[id]).gosta[arg] || 0, conf = pol ? E.gente[id].rel : E.aprov;
+  return lim(b.fe + g * .07 + (conf - 40) / 160 + (E.aprov - 45) / 260 - E.susp / 420 - (E.pegas || 0) * .07 - (E.usados[id + '|' + arg] || 0) * .28 + (momento || 0) * .09 - (pol && E.gente[id].ameacado ? .12 : 0), .03, .93);
+}
+// Devolve 0 = acreditou, 1 = não entendeu, 2 = não acreditou
+function blefar(E, id, arg, momento) { const c = chanceBlefe(E, id, arg, momento), r = Math.random(); return r < c ? 0 : r < c + (1 - c) * .42 ? 1 : 2; }
+function falaBlefe(E, id, arg, st) { const x = (proj(E).mentira || {})[arg] || 'tudo isso', t = BLEFE[id].f[st]; return t.replace(/\{x\}/g, (_, i) => i === 0 || /[.!?"]\s*$/.test(t.slice(0, i)) ? maiuscula(x) : x); }
