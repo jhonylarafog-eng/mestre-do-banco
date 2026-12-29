@@ -50,7 +50,7 @@ const posicao = id => ranking().pontos.findIndex(x => x.id === id) + 1;
 const MODELOS_IA = (process.env.IA_MODELOS || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite').split(',').map(s => s.trim()).filter(Boolean), IA_POR_DIA = +process.env.IA_POR_DIA || 450, IA_URL = process.env.IA_URL || 'https://generativelanguage.googleapis.com';
 let usoIA = { dia: '', n: 0, pausa: 0 }; const emCurso = new Map();
 const chaveLei = t => R.semAcento(t).replace(/[^a-z0-9$%]+/g, ' ').trim();
-function acharLei(t) { const l = db.prepare('SELECT dados, ia FROM lei WHERE chave = ?').get(chaveLei(t)); return l ? { ...JSON.parse(l.dados), ia: l.ia } : null; }
+function acharLei(t) { const l = db.prepare('SELECT dados, ia FROM lei WHERE ia = 1 AND chave = ?').get(chaveLei(t)); return l ? { ...JSON.parse(l.dados), ia: l.ia } : null; }
 async function chamarIA(texto) {
   const chave = process.env.GEMINI_API_KEY, dia = new Date().toISOString().slice(0, 10); if (usoIA.dia !== dia) usoIA = { dia, n: 0, pausa: 0 };
   if (!chave || usoIA.n >= IA_POR_DIA || Date.now() < usoIA.pausa) return null;
@@ -64,9 +64,9 @@ async function chamarIA(texto) {
   return null;
 }
 async function lerLei(texto) {
-  const k = chaveLei(texto), g = acharLei(texto); if (g && (g.ia || !process.env.GEMINI_API_KEY)) return g; if (emCurso.has(k)) return emCurso.get(k);
+  const k = chaveLei(texto), g = acharLei(texto); if (g) return g; if (emCurso.has(k)) return emCurso.get(k);
   const p = (async () => { const c = await chamarIA(texto); const lei = c ? JSON.parse(R.lerIA(texto, c)) : JSON.parse(JSON.stringify(R.analisar(texto))); if (lei.recusa) return lei;
-    db.prepare('INSERT INTO lei VALUES (?,?,?,?) ON CONFLICT(chave) DO UPDATE SET dados=excluded.dados, ia=excluded.ia, quando=excluded.quando').run(k, JSON.stringify(lei), lei.ia ? 1 : 0, Date.now()); return lei; })().finally(() => emCurso.delete(k));
+    if (lei.ia) db.prepare('INSERT INTO lei VALUES (?,?,?,?) ON CONFLICT(chave) DO UPDATE SET dados=excluded.dados, ia=excluded.ia, quando=excluded.quando').run(k, JSON.stringify(lei), lei.ia ? 1 : 0, Date.now()); return lei; })().finally(() => emCurso.delete(k));
   emCurso.set(k, p); return p;
 }
 

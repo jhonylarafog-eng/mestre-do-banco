@@ -41,8 +41,9 @@ const TEMAS = [
   { id: 'guerra', re: /guerra|invadi|anexar|bomba|misseis?|exercito|argentina|conquistar/, a: [-14, -20, -22, -14, -20, -4, -20], b: [-34, -6, -4, -6, -26, -8], i: 34, c: { patria: .9, ordem: .3 }, q: 'arruma briga com outro país' },
   { id: 'casal', re: /casamento|casar|namor|divorci|\bfilhos?\b|solteir|traicao|corno|\bex\b/, a: [-12, -12, -20, 0, -4, -4, -14], b: [-14, -2, -4, -2, -8, -8], i: 34, c: { familia: .8 }, q: 'entra na vida amorosa do povo' },
   { id: 'fe', re: /igreja|\bdeus\b|biblia|\bculto|padre|pastor|dizimo|religi/, a: [-4, -4, -10, 4, -14, 0, -8], b: [-10, -8, -8, -4, -4, -8], i: 40, c: { familia: .5 }, q: 'mistura governo com religião' },
-  { id: 'proibir', re: /proib|ban(ir|id)|acabar com|fim d[aoe]|nao pod(e|em|era)|ilegal|deslig/, a: [-10, -12, -18, 2, -2, -8, -10], b: [-10, -4, -4, -8, -8, -8], i: 16, c: { ordem: .4 }, q: 'proíbe alguma coisa' },
-  { id: 'obrigar', re: /obrig|todo mundo (tem|deve|vai)|todos (devem|tem que)|quem nao|sob pena/, a: [-12, -14, -20, -2, -6, -12, -10], b: [-8, -8, -4, -10, -8, -10], i: 22, c: { ordem: .4, patria: .2 }, q: 'obriga todo mundo a fazer alguma coisa' }
+  { id: 'impossivel', re: /\blua\b|\bmarte\b|\bsol\b|outro planeta|espaco sideral|foguete|viajar no tempo|imortal|teletransport|\bvoar\b|disco voador|\bet\b|alienigena|dinossauro/, a: [-14, -18, -4, -18, -14, -16, -16], b: [-26, -28, -18, -26, -26, -20], i: 18, c: { patria: .5 }, q: 'ninguém sabe como fazer isso de verdade' },
+  { id: 'proibir', re: /proib|ninguem (mais )?(pode|vai)|nao vai(o)? poder|ban(ir|id)|acabar com|fim d[aoe]|nao pod(e|em|era)|ilegal|deslig/, a: [-10, -12, -18, 2, -2, -8, -10], b: [-10, -4, -4, -8, -8, -8], i: 16, c: { ordem: .4 }, q: 'proíbe alguma coisa' },
+  { id: 'obrigar', re: /obrig|\b(ter|tem|tera|terao) que\b|todo mundo (tem|deve|vai)|todos (devem|tem que)|quem nao|sob pena/, a: [-12, -14, -20, -2, -6, -12, -10], b: [-8, -8, -4, -10, -8, -10], i: 22, c: { ordem: .4, patria: .2 }, q: 'obriga todo mundo a fazer alguma coisa' }
 ];
 
 // Nota de dificuldade (0 a 100) a partir da resistência no Congresso, no povo e no Supremo
