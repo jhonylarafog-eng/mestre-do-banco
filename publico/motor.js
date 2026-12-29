@@ -2,18 +2,20 @@
 const lim = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const sorte = a => a[Math.floor(Math.random() * a.length)];
 const proj = E => E.livre || PROJETOS.find(p => p.id === E.proj);
+// Coragem muda a cada partida: é ela que decide como a pessoa reage a uma ameaça
+const nervos = x => x.nervo < 28 ? 'Nestes dias anda insegura e assusta fácil.' : x.nervo < 50 ? 'Nestes dias anda abalada: demora, mas cede.' : x.nervo < 72 ? 'Nestes dias está firme e aguenta pressão.' : 'Nestes dias não tem medo de nada.';
 const LIDERES = Object.keys(GENTE).filter(k => GENTE[k].votos);
 
 // projeto = id de um projeto pronto ou o objeto que saiu do analisador
 function novaPartida(projeto, via, nome) {
   const livre = typeof projeto === 'object' ? projeto : null, p = livre || PROJETOS.find(x => x.id === projeto), E = {
-    v: 2, nome, pend: [], ameacas: 0, proj: p.id, livre, via, sem: 1, ac: 3, aprov: 50, susp: 8, limpo: 9, sujo: 0,
+    v: 3, mortes: 0, nome, pend: [], ameacas: 0, proj: p.id, livre, via, sem: 1, ac: 3, aprov: 50, susp: 8, limpo: 9, sujo: 0,
     grupos: { ...p.apoio }, gente: {}, usados: {}, nomeProj: p.nome, renomeou: false, tv: 0, fumaca: 0,
     jornal: [], crimes: 0, evs: [], caio: Math.random() < .5 ? 'traidor' : 'leal', caioFora: false, pauta: false, fim: null
   };
   for (const k in GENTE) E.gente[k] = {
     rel: lim(GENTE[k].rel + Math.round(Math.random() * 10 - 5)), inv: 0, conv: 0, jant: 0, acordo: 0, coag: 0, pago: 0,
-    medo: 0, ameacado: 0, sumiu: 0, finge: 0, reac: null, conversou: 0, hon: sorte(GENTE[k].hon), seg: sorte([0, 1])
+    medo: 0, ameacado: 0, sumiu: 0, finge: 0, reac: null, jantAm: 0, pressao: 0, cala: 0, total: 0, luto: 0, nervo: lim(GENTE[k].nervo + Math.round(Math.random() * 40 - 20), 4, 99), hon: sorte(GENTE[k].hon), seg: sorte([0, 1])
   };
   manchete(E, `Presidente ${nome} anuncia: "${p.nome}"`);
   if (via === 'mp') { E.aprov -= 3; manchete(E, 'Medida provisória já está valendo e pega o país de surpresa'); }
@@ -43,7 +45,7 @@ function simpatia(E, k) {
 function divide(votos, s) { const sim = lim((s - 38) / 22, 0, 1), nao = (1 - sim) * lim((56 - s) / 16, 0, 1); const a = Math.round(votos * sim), b = Math.round(votos * nao); return { sim: a, nao: Math.min(b, votos - a) }; }
 function contar(E) {
   const b = {}; let sim = 0, nao = 0;
-  for (const k of LIDERES) b[k] = E.gente[k].sumiu ? { sim: 0, nao: 0 } : divide(GENTE[k].votos, simpatia(E, k));
+  for (const k of LIDERES) { b[k] = E.gente[k].sumiu ? { sim: 0, nao: 0 } : divide(GENTE[k].votos, simpatia(E, k)); if (E.gente[k].cala) b[k].nao = 0; /* com medo, prefere não votar */ }
   b.baixo = divide(BAIXO, apoioPovo(E) * .85 + (E.aprov - 50) * .3 - 2);
   for (const k in b) { sim += b[k].sim; nao += b[k].nao; }
   return { b, sim, nao, aus: 513 - sim - nao };
@@ -81,7 +83,7 @@ function influenciador(E, g) { E.sujo -= 3; E.crimes++; const m = aplicar(E, { g
 function investigar(E, k) {
   const x = E.gente[k]; x.inv++; const c = GENTE[k];
   const m = aplicar(E, { susp: k === 'aurelio' ? 8 : k === 'helena' ? 6 : 3, limpo: -1 });
-  return { m, t: x.inv === 1 ? c.quer : x.inv === 2 ? HONTXT[x.hon] + ' ' + c.perfil : 'Segredo: ' + c.segredo[x.seg] };
+  return { m, t: x.inv === 1 ? c.quer : x.inv === 2 ? HONTXT[x.hon] + ' ' + c.perfil + ' ' + nervos(x) : 'Segredo: ' + c.segredo[x.seg] };
 }
 function fazerAcordo(E, k) {
   const a = GENTE[k].acordo; E.gente[k].acordo = 1;
@@ -133,7 +135,8 @@ function fecharSemana(E) {
   E.aprov = lim(E.aprov + (apoioPovo(E) - E.aprov) * .085);
   const pf = E.gente.aurelio, freio = pf.rel >= 60 || pf.coag ? .4 : 1;
   for (const k in GENTE) { const x = E.gente[k];
-    if (x.coag && !x.finge) { x.medo -= 14; if (x.medo < 20) { x.coag = 0; x.medo = 0; agenda(E, k, 'quebrou', 0); } else if (x.medo < 50 && !x.ligou) { x.ligou = 1; agenda(E, k, 'medo', 0); } }
+    if (x.coag && !x.finge) { x.medo -= x.total ? 5 : 14; if (x.medo < 20) { x.coag = 0; x.medo = 0; agenda(E, k, 'quebrou', 0); } else if (x.medo < 50 && !x.ligou) { x.ligou = 1; agenda(E, k, 'medo', 0); } }
+    if (x.cala) { x.pressao = Math.max(0, x.pressao - 5); if (Math.random() < x.nervo / 700) { x.cala = 0; x.reac = 'denuncia'; agenda(E, k, 'reacao', 0); } }
     if (x.pago && Math.random() < .07 * freio) { E.susp = lim(E.susp + 10 * freio); nota.push(`Alguém reparou no carro novo de ${GENTE[k].nome}.`); } }
   if (E.crimes && E.susp >= 60 && Math.random() < .35 * freio) { E.susp = lim(E.susp + 9); E.aprov = lim(E.aprov - 4); manchete(E, 'Polícia Federal faz busca em prédio ligado ao governo'); nota.push('A Polícia Federal bateu na porta de um aliado seu às 6 da manhã.'); }
   if (freio < 1) E.susp = lim(E.susp - 4); else E.susp = lim(E.susp - 1.5);
