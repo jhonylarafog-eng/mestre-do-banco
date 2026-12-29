@@ -22,7 +22,7 @@ const TEMAS = [
   { id: 'corpo', re: /tatua|cabelo|roupa|\bnu\b|pelad|cueca|calcinha|sunga|crocs|chinelo|bone\b|barba|bigode|careca/, a: [-16, -16, -18, -8, -14, -12, -18], b: [-14, -8, -10, -10, -14, -12], i: 34, c: { patria: .4, familia: .3 }, q: 'se mete no corpo e na roupa dos outros' },
   { id: 'cofre', re: /(\d+ ?%|\d+ por cento|metade|tudo|todo o dinheiro|todos os impostos|o dinheiro todo).{0,45}(arrecad|\bpib\b|orcamento|cofre|impost|dinheiro d[oea]|riqueza|petrobras)/, a: [-24, -24, -22, -26, -24, -24, -28], b: [-36, -38, -26, -36, -32, -34], i: 36, c: { patria: .2 }, q: 'entrega o dinheiro do país inteiro' },
   { id: 'mordomia', re: /(politic|deputad|senador|ministr|vereador|president|governador|prefeit|juiz|juiz[ea]s).{0,60}(sem|perd|ganh|receb|usa|usar|obrig|cort|salario|minimo|onibus|sus|trabalh|escola|morar|pag|apanh|limp|reduz)|(cort|reduz|acabar|diminuir|fim).{0,40}(politic|deputad|senador|mordomia|regalia|privilegi)/, a: [36, 24, 36, 32, 28, 26, 24], b: [18, -4, -30, -16, 24, -22], i: 22, c: { justica: .7, bolso: .6 }, q: 'mexe no bolso e na rotina dos próprios políticos' },
-  { id: 'dinheiro', re: /salario|r\$|\breais\b|\bmil por mes|bolsa |auxilio|renda basica|dinheiro pra|pix pra|aument/, a: [32, -26, 26, 22, 14, -18, 18], b: [24, -20, -2, -20, 40, -6], i: 14, c: { bolso: .6, justica: .6, familia: .4 }, q: 'custa caro e alguém vai ter que pagar' },
+  { id: 'dinheiro', re: /salario|r\$|\breais\b|\bmil por mes|bolsa |auxilio|renda basica|dinheiro pra|pix pra|aument(?!\w* a pena)/, a: [32, -26, 26, 22, 14, -18, 18], b: [24, -20, -2, -20, 40, -6], i: 14, c: { bolso: .6, justica: .6, familia: .4 }, q: 'custa caro e alguém vai ter que pagar' },
   { id: 'gratis', re: /gratis|gratuit|de graca|livre pra todos|zerar|sem pagar|ninguem paga/, a: [28, -20, 28, 26, 16, -6, 16], b: [22, -14, 0, -12, 32, -4], i: 10, c: { justica: .6, bolso: .5 }, q: 'promete de graça uma coisa que tem custo' },
   { id: 'imposto', re: /(acabar|fim|zerar|cort|sem|reduz|diminu)\w*.{0,30}(impost|taxa|tribut)|sem impost/, a: [24, 38, 16, 18, 12, 36, -18], b: [-14, 30, -6, 30, -12, 22], i: 18, c: { bolso: .7, liberdade: .6 }, q: 'tira dinheiro do governo' },
   { id: 'taxar', re: /(taxa|impost|tribut|multa|cobrar).{0,40}(ric|bilionari|milionari|fortuna|banco|sobre|de|por|quem)|confisc/, a: [2, -30, 6, -8, -4, -26, 16], b: [28, -34, -14, -28, 26, -18], i: 24, c: { justica: .7 }, q: 'cobra mais de alguém' },
@@ -80,14 +80,22 @@ function resumir(t, n) { if (t.length <= n) return t; const c = t.slice(0, n - 1
 
 function analisar(txt) {
   txt = maiuscula(arrumaNomes(txt.trim().replace(/\s+/g, ' ').replace(/[.!]+$/, ''))); const s = semAcento(txt);
-  const achou = TEMAS.filter(t => t.re.test(s)), ids = achou.map(t => t.id);
+  const fr = lerFrase(txt), nega = NEGA.test(fr.tipo), ato = atoDaLei(fr, s);
+  const achou = TEMAS.filter(t => t.re.test(s) && !(ato && ato.corpo && t.id === 'folga')), ids = achou.map(t => t.id);
   const a = [32, 24, 32, 32, 30, 28, 28], b = [18, 14, 18, 14, 18, 14]; let inc = 12;
   const c = { bolso: .75, ordem: .75, familia: .75, liberdade: .75, justica: .75, patria: .75 }, motivos = [];
   const inverte = /(liberar|legaliz|permitir|acabar com a proibicao|direito de|direito a)/.test(s);
   achou.forEach(t => { if (inverte && (t.id === 'proibir' || t.id === 'obrigar')) return; const f = achou.length > 3 ? .75 : 1;
     t.a.forEach((v, i) => a[i] += v * f); t.b.forEach((v, i) => b[i] += v * f); inc += t.i * f; for (const k in t.c) c[k] += t.c[k]; motivos.push(t.q); });
   // Lei feita para uma pessoa só: o Congresso odeia e o Supremo derruba
-  const fr = lerFrase(txt); if (fr.tipo === 'ganha' && !COLETIVO.test(semAcento(fr.S))) { a.forEach((_, i) => a[i] -= 15); b.forEach((_, i) => b[i] -= 21); inc += 30; motivos.push('é uma lei feita pra beneficiar uma pessoa só'); }
+  if (fr.tipo === 'ganha' && !COLETIVO.test(semAcento(fr.S))) { a.forEach((_, i) => a[i] -= 15); b.forEach((_, i) => b[i] -= 21); inc += 30; motivos.push('é uma lei feita pra beneficiar uma pessoa só'); }
+  // Castigar o que todo mundo faz: quanto mais básico o ato e mais pesada a pena, mais impossível fica
+  if (nega && !inverte) {
+    const crime = CRIME.test(s), corpo = ato && ato.corpo;
+    if (corpo) { a.forEach((_, i) => a[i] -= 24); b.forEach((_, i) => b[i] -= 30); inc += 36; } else if (ato) { a.forEach((_, i) => a[i] -= 9); b.forEach((_, i) => b[i] -= 10); inc += 8; }
+    if (fr.tipo === 'prende' && !crime) { a.forEach((_, i) => a[i] -= 14); b.forEach((_, i) => b[i] -= 20); inc += 24; motivos.unshift('dá cadeia por uma coisa que todo mundo faz'); }
+    if (ato) { for (const id of ['internet', 'futebol', 'corpo', 'bebida', 'animal', 'escola', 'casal', 'transporte']) { const n = motivos.indexOf(TEMAS.find(t => t.id === id).q); if (n >= 0) motivos.splice(n, 1); } motivos.unshift(ato.m); }
+  }
   // Proibir uma coisa boa inverte o efeito positivo dela
   if (ids.includes('proibir') && !inverte) for (const id of ['folga', 'futebol', 'bebida', 'animal', 'saude', 'escola', 'casa', 'transporte', 'gratis']) if (ids.includes(id)) TEMAS.find(t => t.id === id).a.forEach((v, i) => a[i] -= Math.max(0, v) * 1.9);
   // Tamanho do número: R$ 5.000 é bem diferente de R$ 50 mil
@@ -101,7 +109,7 @@ function analisar(txt) {
   for (const k in MODELOS) { let q = 0; for (const ch of s + k) q += ch.charCodeAt(0); args[k] = [MODELOS[k][q % 2], +lim(c[k], .5, 1.5).toFixed(2)]; }
   return fecharProjeto(contextualizar({
     id: 'livre', livre: true, nome: resumir(txt, 90), curto: resumir(txt, 34), desc: txt, inc: Math.round(lim(inc, 5, 98)), apoio, base, args,
-    motivos: motivos.slice(0, 3),
+    motivos: [...new Set(motivos)].slice(0, 3),
     nomes: [['Lei do Futuro Seguro', { apo: 9, rel: 7 }], ['Programa Brasil Que Anda', { emp: 10, trab: 6, cam: 6 }], ['Lei da Vida Melhor', { jov: 8, ser: 7, trab: 4 }]],
     fim: ids.includes('execucao') ? 'A lei entrou em vigor à meia-noite. O país amanheceu em silêncio. Você conseguiu, e ninguém consegue te olhar nos olhos.' : 'Virou lei. Na primeira semana, metade do país comemorou, a outra metade procurou uma brecha, e um cartório em Minas já tinha achado três.'
   }, txt));
@@ -119,14 +127,16 @@ Senão, responda só este JSON, em português do Brasil falado, frases curtas, e
 "inc":0-100 (chance de o Supremo derrubar),
 "apoio":{"trab":n,"emp":n,"jov":n,"apo":n,"rel":n,"cam":n,"ser":n} (0 a 82: apoio inicial de trabalhadores, empresários, jovens, aposentados, religiosos, campo, servidores),
 "base":{"renata":n,"otavio":n,"paiva":n,"heitor":n,"ivone":n,"augusto":n} (-42 a 62: simpatia inicial de cada político),
-"args":{"bolso":["frase",peso],"ordem":["frase",peso],"familia":["frase",peso],"liberdade":["frase",peso],"justica":["frase",peso],"patria":["frase",peso]} (o que o presidente diria pra defender esta lei por esse ângulo; peso 0.5 a 1.5 = quanto cola. IMPORTANTE: "bolso" e "patria" são sempre MENTIRAS GIGANTES, no assunto exato desta lei, ditas com tanta segurança que alguém poderia acreditar, como discurso sério de presidente, sem piada: bolso promete investimento gigantesco e um retorno de dezenas de trilhões de reais por ano; patria diz que o Brasil vai virar a maior referência mundial naquele assunto. Não cite instituição, empresa ou pesquisador real. As outras quatro são engraçadas e específicas),
+"args":{"bolso":["frase",peso],"ordem":["frase",peso],"familia":["frase",peso],"liberdade":["frase",peso],"justica":["frase",peso],"patria":["frase",peso]} (o que o presidente diria pra defender esta lei por esse ângulo; peso 0.5 a 1.5 = quanto cola. IMPORTANTE: "bolso" e "patria" são sempre MENTIRAS GIGANTES, no assunto exato desta lei, ditas com tanta segurança que alguém poderia acreditar, como discurso sério de presidente, sem piada: bolso promete investimento gigantesco e um retorno de dezenas de trilhões de reais por ano; patria diz que o Brasil vai virar a maior referência mundial naquele assunto. Não cite instituição, empresa ou pesquisador real. As outras quatro mostram UMA CONSEQUÊNCIA CONCRETA desta lei no dia a dia, com lógica torta mas que faz pensar),
 "resp":{"bolso":["reação de quem gostou","reação de quem não engoliu"],"ordem":[..],"familia":[..],"liberdade":[..],"justica":[..],"patria":[..]} (resposta direta ao argumento correspondente, sem dizer o gênero de quem fala),
 "perg":{"renata":"","otavio":"","paiva":"","heitor":"","ivone":"","augusto":"","helena":"","aurelio":"","trab":"","emp":"","jov":"","apo":"","rel":"","cam":"","ser":"","tv":""} (a pergunta que cada um faz ao presidente sobre esta lei, no jeito de cada um, 1 ou 2 frases),
 "mentira":{"bolso":"só o que foi prometido no argumento bolso, ex.: 30 trilhões por ano","patria":"só o que foi prometido no argumento patria, ex.: o Brasil liderando o mundo em exploração espacial"},
 "nomes":["3 nomes de marketing que disfarçam esta lei, até 28 letras"],
 "fim":"2 frases engraçadas sobre o que aconteceu com o país depois que a lei foi aprovada"}
 Quem são: renata, deputada progressista, direitos civis; otavio, deputado conservador, segurança e família; paiva, chefe do centrão, só pensa em cargo; heitor, produtor rural, seco; ivone, sindicalista, ex-motorista de ônibus; augusto, presidente da Câmara, vaidoso; helena, ministra do Supremo, séria; aurelio, chefe da polícia, desconfiado; trab, Wellington, motoboy; emp, Patrícia, dona de padaria; jov, Kauã, estudante de 22 anos; apo, Dona Cida, 71; rel, Josué, líder de igreja; cam, Seu Valdir, produtor; ser, Simone, professora; tv, pergunta de jornalista.
-Régua: "toda segunda vira feriado" = absurdo 25, base média 32, apoio 42, inc 10. "salário mínimo de 5 mil" = absurdo 45, base 12, apoio 52, inc 26. "Neymar ganha 50% do que o Brasil arrecada" = absurdo 97, base -35, apoio 5, inc 92. "pena de morte pra quem tem 26 anos e sai à noite" = absurdo 100, base -30, apoio 3, inc 98. Lei boa e barata tem absurdo abaixo de 20.`;
+TESTE DE QUALIDADE: antes de escrever cada frase, pergunte "essa frase serviria pra outra lei?". Se servir, jogue fora e escreva outra. Proibido usar "isso vai melhorar o país", "pense nos seus filhos", "vale pra todos", "esse tipo de coisa" e parecidas.
+Exemplo do nível que eu quero, para a lei "quem dormir de noite vai preso": ordem "Ladrão trabalha de madrugada. Com o país inteiro acordado, ele vai roubar quem?"; liberdade "Você perde um terço da vida deitado de olho fechado. Eu estou te devolvendo esse terço."; justica "Rico dorme em colchão de dez mil reais, e o pobre cochila em pé no ônibus. Agora ninguém dorme."; pergunta "E o bebê que dorme às sete da noite, vai preso também?"; reação ruim "No terceiro dia, vai ter piloto de avião dormindo no ar." Não copie o exemplo; faça igual para a lei recebida.
+Régua: "quem dormir de noite vai preso" = absurdo 96, base -32, apoio 3, inc 95. "toda segunda vira feriado" = absurdo 25, base média 32, apoio 42, inc 10. "salário mínimo de 5 mil" = absurdo 45, base 12, apoio 52, inc 26. "Neymar ganha 50% do que o Brasil arrecada" = absurdo 97, base -35, apoio 5, inc 92. "pena de morte pra quem tem 26 anos e sai à noite" = absurdo 100, base -30, apoio 3, inc 98. Lei boa e barata tem absurdo abaixo de 20.`;
 }
 function lerIA(txt, r) {
   if (r && r.recusa) return { recusa: resumir(String(r.recusa), 160) };
